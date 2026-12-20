@@ -27,7 +27,7 @@ jobs:
             fi
           else
             if [[ ! "$HEAD_REF" =~ ^(feature|fix|docs|test|refactor|chore)/[a-z0-9._-]+$ ]]; then
-              echo "::error::La rama '$HEAD_REF' no cumple el formato: feature/<modulo>-<rol>, fix/<incidencia> o docs/<hito>."
+              echo "::error::La rama '$HEAD_REF' no cumple el formato: feature/<modulo>-<rol>, fix/<incidencia>-<rol>, docs/<hito>-<rol> o test/<modulo>-<rol>."
               exit 1
             fi
           fi
@@ -42,9 +42,34 @@ jobs:
             exit 1
           fi
 
+      - name: Validar regla "Sin Issue no hay PR" (Closes #id)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if [ "$BASE_REF" = "main" ]; then
+            echo "PR de integración de hito hacia main: validación de Closes #id omitida."
+            exit 0
+          fi
+          if ! echo "$PR_BODY" | grep -qiE '(closes|fixes|resolves)[[:space:]]+#[0-9]+'; then
+            echo "::error::Regla 'Sin Issue no hay PR': debes vincular el Issue en la descripción del PR escribiendo 'Closes #<numero>' (ej. Closes #3)."
+            exit 1
+          fi
+          echo "Enlace a Issue verificado correctamente."
+
+      - name: Verificar declaración de uso de IA (Mitigación R-10)
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if ! echo "$PR_BODY" | grep -qiE '\[x\][[:space:]]*(No|Sí|Si)'; then
+            echo "::warning::Recuerda marcar tu declaración de uso de IA (Política R-10) en la plantilla del Pull Request ([x] No o [x] Sí)."
+          else
+            echo "Declaración de uso de IA registrada."
+          fi
+
       - name: Verificar ausencia de archivos sensibles o prohibidos
         run: |
-          FORBIDDEN=$(find . -not -path './.git/*' \( -name '.env' -o -name '.env.local' -o -name '.env.production' -o -path '*/node_modules/*' \))
+          FORBIDDEN=$(find . -not -path './.git/*' \( -name '.env' -o -name '.env.local' -o -name '.env.production' -o -name '*.dump' -o -name '*.bak' -o -path '*/node_modules/*' \))
           if [ -n "$FORBIDDEN" ]; then
             echo "::error::Se detectaron archivos prohibidos en el repositorio:"
             echo "$FORBIDDEN"

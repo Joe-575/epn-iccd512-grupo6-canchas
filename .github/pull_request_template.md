@@ -2,8 +2,14 @@
 Describe brevemente qué se agregó, modificó o corrigió en este Pull Request.
 
 ## Trazabilidad (ISO/IEC/IEEE 12207 — Cláusulas 7.2.2 y 7.2.6)
-- **Issue relacionado:** `Closes #`
+- **Issue relacionado (obligatorio):** `Closes #`
 - **ID de EDT / Hito:** (ej. T-03 / Semana 12)
+- **Requisito relacionado:** (ej. `RF-04` / `RNF-02` o `N/A — Gestión/Documentación`)
+- **Rol ejecutor:**
+  - [ ] `ROL-01` Líder de Proyecto y QA (`@Joe-575`)
+  - [ ] `ROL-02` Analista de Requerimientos y Docs (`@cruzjosephvd`)
+  - [ ] `ROL-03` Arquitecto y Desarrollador Backend (`@kleft0009`)
+  - [ ] `ROL-04` Diseñador UI/UX y Desarrollador Frontend (`@DRKca089`)
 - **Tipo de cambio:**
   - [ ] `feat` (Nueva funcionalidad)
   - [ ] `fix` (Corrección de error)

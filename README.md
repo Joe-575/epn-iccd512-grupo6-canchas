@@ -25,12 +25,14 @@ Prototipo funcional web centralizado para la **reserva de canchas y espacios dep
 
 ## 2. Equipo y Roles
 
-| N.º | Integrante | Rol Asignado | Responsabilidades Clave |
-| :-: | :--- | :--- | :--- |
-| 1 | **Joel Velez** | Líder de Proyecto y Aseguramiento de Calidad (QA) | Cronograma, tablero Kanban, gestión de Git/PRs, matriz de riesgos MMMR, pruebas V&V y despliegue. |
-| 2 | **Joseph Cruz** | Analista de Requerimientos y Documentación | Acta de constitución, alcance, SRS, casos de uso, matriz de trazabilidad, control documental y manual de usuario. |
-| 3 | **Kevin Azaña** | Arquitecto y Desarrollador Backend | Modelo relacional PostgreSQL, DDL/Seeds, arquitectura multicapa Express, API REST, validaciones transaccionales y reportes SQL. |
-| 4 | **Derek Cahuate** | Diseñador UI/UX y Desarrollador Frontend | Wireframes y mockups navegables (Figma/Stitch IA), vistas responsivas HTML5/CSS3/JS, consumo `fetch()` y usabilidad. |
+| N.º | Integrante | GitHub | Rol Asignado | Responsabilidades Clave |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | **Joel Velez** | `@Joe-575` | Líder de Proyecto y Aseguramiento de Calidad (QA) | Cronograma, tablero Kanban, gestión de Git/PRs, matriz de riesgos MMMR, pruebas V&V y despliegue. |
+| 2 | **Joseph Cruz** | `@cruzjosephvd` | Analista de Requerimientos y Documentación | Acta de constitución, alcance, SRS, casos de uso, matriz de trazabilidad, control documental y manual de usuario. |
+| 3 | **Kevin Azaña** | `@kleft0009` | Arquitecto y Desarrollador Backend | Modelo relacional PostgreSQL, DDL/Seeds, arquitectura multicapa Express, API REST, validaciones transaccionales y reportes SQL. |
+| 4 | **Derek Cahuate** | `@DRKca089` | Diseñador UI/UX y Desarrollador Frontend | Wireframes y mockups navegables (Figma/Stitch IA), vistas responsivas HTML5/CSS3/JS, consumo `fetch()` y usabilidad. |
+
+> **Tablero Kanban Oficial:** [SGRC-EPN — Kanban Grupo 6](https://github.com/users/Joe-575/projects/5)
 
 ---
 
