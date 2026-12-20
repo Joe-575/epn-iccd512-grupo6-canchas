@@ -114,7 +114,7 @@ epn-iccd512-grupo6-canchas/
 | 1 | Joel Velez | `main` → `develop` | Estructura base, `.gitignore`, `README.md`, `CONTRIBUTING.md`, `.github/` | `chore(repo): inicializar estructura base del proyecto y plantillas git` | Base inicial |
 | 2 | Joseph Cruz | `docs/s11-plan-riesgos` | Entregables S9 (`docs/01-acta-alcance/`) e informe S11 (`docs/02-plan-riesgos/`) | `docs(plan): incorporar entregables de semana 9 y plan de riesgos s11` | Joel Velez |
 | 3 | Kevin Azaña | `feature/setup-backend-bd` | `backend/package.json`, `.env.example`, `app.js`/`server.js` (`/api/v1/health`), `001_init_tables.sql` | `chore(backend): configurar estructura express, env y esquema inicial sql` | Joel Velez |
-| 4 | Derek Cahuate | `feature/setup-frontend-ui` | `frontend/views/index.html`, `base.css`/`layout.css` y `frontend/js/config.js` | `feat(frontend): crear estructura base html, estilos globales y config api` | Kevin Azaña |
+| 4 | Derek Cahuate | `feature/setup-frontend-ui` | `frontend/views/index.html`, `base.css`/`layout.css` y `frontend/js/config.js` | `feat(frontend): crear estructura base html, estilos globales y config api` | Joel Velez |
 | 5 | Joel Velez | `develop` → `main` | Esqueleto `tests/postman/`, consolidación de PRs y etiqueta `v0.9-s11` | `test(qa): agregar estructura inicial postman y cerrar linea base v0.9-s11` | Joseph Cruz |
 
 ---
