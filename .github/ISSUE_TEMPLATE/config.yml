@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Guía de Contribución y Normas Git (CONTRIBUTING.md)
+    url: https://github.com/Joe-575/epn-iccd512-grupo6-canchas/blob/develop/CONTRIBUTING.md
+    about: Consulta las reglas de ramas, commits convencionales y Pull Requests del Grupo 6.

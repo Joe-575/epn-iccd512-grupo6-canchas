@@ -1,0 +1,22 @@
+# Asignación automática de revisores por área (ISO/IEC/IEEE 12207 - Cláusula 7.2.6)
+# Nota: descomentar y reemplazar los usuarios de Joseph, Kevin y Derek cuando se unan al repositorio.
+
+# Gobierno del repositorio, CI y QA (Líder de Proyecto - Joel Velez)
+/.github/                   @Joe-575
+/tests/                     @Joe-575
+/docs/02-plan-riesgos/      @Joe-575
+/CONTRIBUTING.md            @Joe-575
+
+# Documentación y SRS (Analista de Requerimientos - Joseph Cruz)
+# /docs/01-acta-alcance/    @<usuario-joseph> @Joe-575
+# /docs/03-srs-bd/          @<usuario-joseph> @Joe-575
+# /docs/05-pruebas-manual/  @<usuario-joseph> @Joe-575
+
+# Backend y Base de Datos (Arquitecto Backend - Kevin Azaña)
+# /backend/                 @<usuario-kevin> @Joe-575
+# /database/                @<usuario-kevin> @Joe-575
+# /scripts/                 @<usuario-kevin> @Joe-575
+
+# Frontend y UI/UX (Diseñador UI/UX y Frontend - Derek Cahuate)
+# /frontend/                @<usuario-derek> @Joe-575
+# /docs/04-arquitectura-uiux/ @<usuario-derek> @Joe-575

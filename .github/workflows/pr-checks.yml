@@ -1,0 +1,66 @@
+name: Control de Calidad y Configuración (ISO 12207)
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  config-and-qa-checks:
+    name: Validar convenciones Git, seguridad y sintaxis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código del Pull Request
+        uses: actions/checkout@v4
+
+      - name: Validar nombre de rama (Cláusula 7.2.2)
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          echo "Rama origen: $HEAD_REF -> Rama destino: $BASE_REF"
+          if [ "$BASE_REF" = "main" ]; then
+            if [[ "$HEAD_REF" != "develop" && ! "$HEAD_REF" =~ ^hotfix/ ]]; then
+              echo "::error::Solo se permite fusionar a 'main' desde 'develop' o 'hotfix/*' (ver CONTRIBUTING.md)."
+              exit 1
+            fi
+          else
+            if [[ ! "$HEAD_REF" =~ ^(feature|fix|docs|test|refactor|chore)/[a-z0-9._-]+$ ]]; then
+              echo "::error::La rama '$HEAD_REF' no cumple el formato: feature/<modulo>-<rol>, fix/<incidencia> o docs/<hito>."
+              exit 1
+            fi
+          fi
+
+      - name: Validar título de PR en formato Conventional Commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "Título del PR: $PR_TITLE"
+          if [[ ! "$PR_TITLE" =~ ^(feat|fix|docs|test|refactor|chore)(\([a-z0-9_-]+\))?:\ .+ ]]; then
+            echo "::error::El título del PR debe seguir Conventional Commits: tipo(ámbito): descripción (ej. feat(reservas): validar cruce de horarios)."
+            exit 1
+          fi
+
+      - name: Verificar ausencia de archivos sensibles o prohibidos
+        run: |
+          FORBIDDEN=$(find . -not -path './.git/*' \( -name '.env' -o -name '.env.local' -o -name '.env.production' -o -path '*/node_modules/*' \))
+          if [ -n "$FORBIDDEN" ]; then
+            echo "::error::Se detectaron archivos prohibidos en el repositorio:"
+            echo "$FORBIDDEN"
+            exit 1
+          fi
+          echo "Verificación de seguridad superada."
+
+      - name: Validar sintaxis JavaScript (cuando exista código en backend o frontend)
+        run: |
+          JS_FILES=$(find backend frontend -type f -name '*.js' 2>/dev/null || true)
+          if [ -z "$JS_FILES" ]; then
+            echo "Aún no existen archivos .js para validar."
+            exit 0
+          fi
+          echo "Validando sintaxis de archivos JavaScript..."
+          while IFS= read -r file; do
+            node --check "$file"
+          done <<< "$JS_FILES"
+          echo "Sintaxis JavaScript correcta."
