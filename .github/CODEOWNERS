@@ -1,22 +1,24 @@
 # Asignación automática de revisores por área (ISO/IEC/IEEE 12207 - Cláusula 7.2.6)
-# Nota: descomentar y reemplazar los usuarios de Joseph, Kevin y Derek cuando se unan al repositorio.
+# Cada Pull Request solicitará automáticamente revisión a los responsables del área modificada.
 
-# Gobierno del repositorio, CI y QA (Líder de Proyecto - Joel Velez)
-/.github/                   @Joe-575
-/tests/                     @Joe-575
-/docs/02-plan-riesgos/      @Joe-575
-/CONTRIBUTING.md            @Joe-575
+# Gobierno del repositorio, CI y QA (ROL-01: Líder de Proyecto y QA — Joel Velez)
+/.github/                     @Joe-575
+/tests/                       @Joe-575
+/docs/02-plan-riesgos/        @Joe-575
+/docs/evidencias/             @Joe-575
+/CONTRIBUTING.md              @Joe-575
+/README.md                    @Joe-575
 
-# Documentación y SRS (Analista de Requerimientos - Joseph Cruz)
-# /docs/01-acta-alcance/    @<usuario-joseph> @Joe-575
-# /docs/03-srs-bd/          @<usuario-joseph> @Joe-575
-# /docs/05-pruebas-manual/  @<usuario-joseph> @Joe-575
+# Documentación y SRS (ROL-02: Analista de Requerimientos — Joseph Cruz)
+/docs/01-acta-alcance/        @cruzjosephvd @Joe-575
+/docs/03-srs-bd/              @cruzjosephvd @Joe-575
+/docs/05-pruebas-manual/      @cruzjosephvd @Joe-575
 
-# Backend y Base de Datos (Arquitecto Backend - Kevin Azaña)
-# /backend/                 @<usuario-kevin> @Joe-575
-# /database/                @<usuario-kevin> @Joe-575
-# /scripts/                 @<usuario-kevin> @Joe-575
+# Backend y Base de Datos (ROL-03: Arquitecto y Desarrollador Backend — Kevin Azaña)
+/backend/                     @kleft0009 @Joe-575
+/database/                    @kleft0009 @Joe-575
+/scripts/                     @kleft0009 @Joe-575
 
-# Frontend y UI/UX (Diseñador UI/UX y Frontend - Derek Cahuate)
-# /frontend/                @<usuario-derek> @Joe-575
-# /docs/04-arquitectura-uiux/ @<usuario-derek> @Joe-575
+# Frontend y UI/UX (ROL-04: Diseñador UI/UX y Desarrollador Frontend — Derek Cahuate)
+/frontend/                    @DRKca089 @Joe-575
+/docs/04-arquitectura-uiux/   @DRKca089 @Joe-575
