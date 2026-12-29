@@ -36,14 +36,17 @@ Prototipo funcional web centralizado para la **reserva de canchas y espacios dep
 
 ---
 
-## 3. Stack Tecnológico
+## 3. Stack Tecnológico e Integración con el Hub FIS-EPN
 
-- **Frontend:** HTML5 + CSS3 + JavaScript (vanilla, responsivo)
-- **Backend:** Node.js + Express (API REST versionada `/api/v1/...`)
-- **Base de Datos:** PostgreSQL
-- **Pruebas y QA (V&V):** Postman / Thunder Client
+Este repositorio se acopla como submódulo oficial **`grupo-6`** dentro del **Sistema Unificado FIS-EPN (`epn-iccd512-sistema-integrado`)**:
+
+- **Entorno y Backend:** `Node.js 24 LTS+` + `Express 5` (`"type": "module"`, montado en `/api/v1/grupo-6`)
+- **Base de Datos:** `PostgreSQL 18` (`sga_fis_epn`, esquema aislado **`grupo6`** con referencia a `core.usuarios`)
+- **Autenticación y RBAC:** SSO JWT centralizado del Hub + roles globales (`ESTUDIANTE`, `DOCENTE`, `GESTOR`, `ADMIN`) y permiso `ENCARGADO_CANCHAS`
+- **Frontend:** HTML5 + CSS3 + JavaScript puro acoplado al Shell compartido (`/shared/*` y `/modulos/grupo-6/`)
+- **Documentación Técnica:** Quarto (`.qmd` → PDF) bajo normas `ISO/IEC/IEEE 12207`, `15289`, `29148`, `42010` y `29119`
+- **Pruebas y QA (V&V):** Postman / Thunder Client + GitHub Actions CI (`pr-checks.yml` y `docs-check.yml`)
 - **Prototipado UI/UX:** Figma / Stitch IA
-- **Despliegue:** Render (Backend + Frontend estático)
 
 ---
 
@@ -54,37 +57,43 @@ epn-iccd512-grupo6-canchas/
 ├── .github/                  # Gobierno del repo, plantillas de Issues/PRs y CI
 │   ├── ISSUE_TEMPLATE/
 │   ├── workflows/
+│   │   ├── pr-checks.yml     # Validación de ramas, Conventional Commits, seguridad y sintaxis JS
+│   │   └── docs-check.yml    # Validación automática de documentos Quarto (.qmd -> PDF)
 │   ├── CODEOWNERS
 │   └── pull_request_template.md
-├── docs/                     # Gestión Documental (ISO/IEC/IEEE 12207 - Cláusula 7.2.1)
-│   ├── 01-acta-alcance/      # Hito Semana 9 (Acta firmada y alcance)
-│   ├── 02-plan-riesgos/      # Hito Semana 11 (EDT, Riesgos MMMR y ACS)
-│   ├── 03-srs-bd/            # Hito Semana 12 (SRS, DER y Diccionario de datos)
-│   ├── 04-arquitectura-uiux/ # Hito Semana 14 (Arquitectura, Casos de Uso, Mockups)
-│   ├── 05-pruebas-manual/    # Hito Semana 16 (Matriz V&V y Manual de Usuario)
+├── docs/                     # Gestión Documental (Quarto .qmd — ISO/IEC/IEEE 12207 / 15289)
+│   ├── semana-09/            # Hito Semana 9: Acta de Constitución y Alcance
+│   ├── semana-11/            # Hito Semana 11: Cronograma WBS, Riesgos MMMR y ACS
+│   ├── semana-12/            # Hito Semana 12: SRS (ISO/IEC/IEEE 29148) y Diseño de BD
+│   ├── semana-14/            # Hito Semana 14: Arquitectura e Integración (ISO/IEC/IEEE 42010)
+│   ├── semana-16/            # Hito Semana 16: Pruebas V&V y Manual (ISO/IEC/IEEE 29119)
 │   └── evidencias/           # Capturas semanales de Git, PRs y Kanban (Anexo B)
-├── database/                 # Persistencia e Integridad Relacional (PostgreSQL)
-│   ├── schema/               # Scripts DDL, constraints, índices y vistas
-│   ├── seeds/                # Datos semilla de desarrollo
+├── database/                 # Esquema aislado PostgreSQL 18 (grupo6 en sga_fis_epn)
+│   ├── 01_schema.sql         # DDL idempotente del esquema grupo6 (referencia core.usuarios)
+│   ├── 02_seed.sql           # Datos iniciales idempotentes del módulo
 │   └── backups/              # Scripts de respaldo y restauración (Mitigación R-03)
-├── backend/                  # API REST Multicapa (Node.js + Express)
+├── backend/                  # Módulo API REST MVC (Express 5 + ES Modules)
+│   ├── package.json          # Configuración ESM ("type": "module") para ejecución standalone
+│   ├── .env.example          # Variables de entorno de referencia (solo standalone)
 │   └── src/
-│       ├── config/           # Pool PostgreSQL y configuración de entorno
-│       ├── routes/           # Endpoints REST (/api/v1/...)
-│       ├── middlewares/      # Autenticación JWT, RBAC y errores
-│       ├── validators/       # Validación sintáctica de entrada
-│       ├── controllers/      # Recepción HTTP req/res
-│       ├── services/         # Lógica de negocio (cruces, duplicidad, aforo, estados)
-│       ├── repositories/     # Consultas SQL parametrizadas y transacciones ACID
-│       └── utils/            # Helpers de fechas, respuestas JSON y bcrypt
-├── frontend/                 # Capa de Presentación Responsiva (HTML5 + CSS3 + JS)
-│   ├── public/assets/        # Imágenes y hojas de estilo globales
-│   ├── views/                # Vistas index, estudiante/ y admin/
-│   └── js/                   # config.js, api/, components/ y pages/
+│       ├── routes/
+│       │   └── index.js      # Punto único de montaje para el Hub: createModuleRouter({ pool, auth })
+│       ├── controllers/      # Recepción HTTP req/res, lectura de req.user y respuestas JSON
+│       ├── services/         # Lógica de negocio (cruces, duplicidad, aforo, transiciones -> 409)
+│       ├── models/           # Consultas SQL parametrizadas sobre grupo6.* y transacciones ACID
+│       ├── config/           # Configuración auxiliar solo para pruebas standalone
+│       ├── app.js            # Wrapper Express solo para pruebas standalone
+│       └── server.js         # Entrada HTTP solo para pruebas standalone
+├── frontend/                 # Capa de Presentación acoplada al Shell Compartido FIS-EPN
+│   ├── module.meta.json      # Manifiesto de navegación y enlaces por rol para el Hub
+│   ├── views/                # Vistas HTML5 que consumen /shared/css/epn_fis.css y /shared/js/*
+│   ├── styles/
+│   │   └── module.css        # Estilos propios encapsulados bajo .mod-grupo6
+│   └── scripts/              # Consumo de /api/v1/grupo-6 mediante AuthClient.apiFetch
 ├── tests/                    # Verificación y Validación (QA - Semana 16)
 │   ├── postman/              # Colección y entorno Postman/Thunder Client
 │   └── evidencias-vv/        # Evidencias de la Matriz de Casos de Prueba
-├── scripts/                  # Automatización de entorno local (setup-db.sh)
+├── scripts/                  # Automatización de entorno local
 ├── .gitignore
 ├── CONTRIBUTING.md
 └── README.md
@@ -96,7 +105,7 @@ epn-iccd512-grupo6-canchas/
 
 | Semana | Hito | Entregable Principal | Etiqueta de Línea Base |
 | :---: | :--- | :--- | :---: |
-| **S9** | Definición del proyecto | Acta de constitución firmada, alcance y roles | `docs/01-acta-alcance` |
+| **S9** | Definición del proyecto | Acta de constitución firmada, alcance y roles | `docs/semana-09` |
 | **S11** | Avance del proyecto | Cronograma (EDT), Matriz de Riesgos MMMR, Repo Git | `v0.9-s11` |
 | **S12** | Revisión de avance (Parcial) | Documento SRS completo y diseño lógico/físico BD | `v1.0-s12` |
 | **S14** | Definición del prototipo | Mockups navegables y arquitectura revisada por pares | `v1.3-s14` |

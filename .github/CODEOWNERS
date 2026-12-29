@@ -2,19 +2,19 @@
 # Regla oficial del Grupo 6: Joel Velez (@Joe-575) revisa y aprueba todos los PRs del equipo.
 
 # Áreas de los integrantes (Revisor obligatorio exclusivo: Líder de Proyecto y QA — Joel Velez)
-/docs/01-acta-alcance/        @Joe-575
-/docs/03-srs-bd/              @Joe-575
-/docs/05-pruebas-manual/      @Joe-575
+/docs/semana-09/              @Joe-575
+/docs/semana-12/              @Joe-575
+/docs/semana-14/              @Joe-575
+/docs/semana-16/              @Joe-575
 /backend/                     @Joe-575
 /database/                    @Joe-575
 /scripts/                     @Joe-575
 /frontend/                    @Joe-575
-/docs/04-arquitectura-uiux/   @Joe-575
 
 # Áreas propias del Líder/QA (Revisor par asignado para evitar auto-aprobación en GitHub)
 /.github/                     @cruzjosephvd
 /tests/                       @cruzjosephvd
-/docs/02-plan-riesgos/        @cruzjosephvd
+/docs/semana-11/              @cruzjosephvd
 /docs/evidencias/             @cruzjosephvd
 /CONTRIBUTING.md              @cruzjosephvd
 /README.md                    @cruzjosephvd

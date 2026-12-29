@@ -49,3 +49,12 @@ desktop.ini
 
 # Cobertura de pruebas
 coverage/
+
+# Caché y archivos auxiliares de compilación Quarto / TinyTeX
+.quarto/
+docs/**/*_files/
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
