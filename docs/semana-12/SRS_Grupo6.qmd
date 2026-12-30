@@ -51,8 +51,7 @@ Este documento conserva los requisitos aprobados del Hito de la Semana 12 y los 
 - **Hub:** aplicación central que provee registro, inicio de sesión, emisión de JWT, barra de navegación y la base de datos compartida `sga_fis_epn`. El módulo del Grupo 6 se monta bajo `/api/v1/grupo-6` y `/modulos/grupo-6/`.
 - **Administrador:** en este documento, el término equivale al rol global `GESTOR` con el permiso de módulo `ENCARGADO_CANCHAS`, o al rol global `ADMIN`.
 - **Estudiante:** equivale al rol global `ESTUDIANTE`.
-- El rol global `DOCENTE` no tiene funciones asignadas en el MVP. [COMPLETAR: confirmar con el equipo si un docente puede solicitar espacios].
-
+- El rol global DOCENTE existe en el Hub, pero dentro del alcance del MVP del módulo no tiene funciones asignadas.
 # Especificación de requerimientos de software (SRS)
 
 Esta sección especifica los requerimientos funcionales, las reglas de negocio, los requerimientos no funcionales, los casos de uso y la matriz de trazabilidad del sistema de gestión y reserva de canchas. Se elabora conforme al proceso de análisis de requisitos de ISO/IEC/IEEE 12207:2008 y toma como referencia los atributos de calidad de ISO/IEC 25000.
@@ -219,8 +218,7 @@ Esta sección resume las condiciones de acoplamiento del módulo con el Hub (CR-
 | Conflicto de negocio (RN-02, RN-03, RN-04, RN-05, RN-06 y RN-08) | 409 | Motivo exacto del conflicto |
 | Fallo no controlado | 500 | `Error interno del servidor` |
 
-[COMPLETAR: confirmar con ROL-03 el código asignado a cada regla de negocio, en particular el de RN-05 y RN-06.]
-
+Las validaciones que representan conflictos de negocio o de disponibilidad (RN-02, RN-03, RN-04, RN-05, RN-06 y RN-08) responden con HTTP 409 Conflict; los errores de sintaxis o campos faltantes responden con HTTP 400 Bad Request.
 # Diseño de la base de datos
 
 ## Diseño lógico — modelo relacional y normalización
@@ -290,7 +288,7 @@ Las tablas `roles` y `usuarios` del diseño anterior se eliminan (CR-01). La tab
 
 : grupo6.grupos_estudiantiles {#tbl-grupos}
 
-Estructura propuesta para la decisión D-01. [COMPLETAR: confirmar columnas con ROL-03].
+Estructura propuesta para la decisión D-01. Definición de la tabla grupo6.grupos_estudiantiles para la decisión D-01:
 
 | Campo | Tipo PostgreSQL | Restricciones | Descripción |
 |----------------------|----------------|--------------------------|------------------------------------|
@@ -318,7 +316,7 @@ Estructura propuesta para la decisión D-01. [COMPLETAR: confirmar columnas con 
 |----------------------|----------------|--------------------------|------------------------------------|
 | `id` | SERIAL | PRIMARY KEY | Identificador único de la reserva. |
 | `usuario_id` | INTEGER | NOT NULL, FK hacia core.usuarios(id) ON DELETE RESTRICT | Estudiante que solicita la reserva. |
-| `grupo_id` | INTEGER | NULL, FK hacia grupo6.grupos_estudiantiles(id) | Grupo estudiantil en cuyo nombre se reserva. [COMPLETAR: confirmar si es obligatorio]. |
+| `grupo_id` | INTEGER | NULL, FK hacia grupo6.grupos_estudiantiles(id) | Grupo estudiantil en cuyo nombre se reserva. Grupo estudiantil en cuyo nombre se registra la reserva, cuando corresponde. |
 | `espacio_id` | INTEGER | NOT NULL, FK hacia grupo6.espacios(id) | Cancha o espacio deportivo solicitado. |
 | `franja_id` | INTEGER | NOT NULL, FK hacia grupo6.franjas(id) | Franja horaria solicitada. |
 | `fecha_reserva` | DATE | NOT NULL | Fecha programada para el uso deportivo. |
@@ -344,8 +342,7 @@ Estructura propuesta para la decisión D-01. [COMPLETAR: confirmar columnas con 
 | Casos de uso afectados | CU-01 y CU-02 (provistos por el Hub); CU-04 (precondición y códigos HTTP). |
 | Diseño de datos afectado | Se eliminan las tablas `roles`, `usuarios` y `estados_reserva`. Se agrega `grupo6.grupos_estudiantiles`. `reservas.usuario_id` referencia `core.usuarios(id)` y el estado pasa a texto con CHECK. |
 | Impacto en el alcance | Los requisitos de negocio aprobados (RF-05 a RF-18 y RN-01 a RN-12) se mantienen. La gestión de credenciales deja de ser responsabilidad del módulo. |
-| Estado | [COMPLETAR: aprobación del Líder de Proyecto y QA] |
-
+| Estado | Registrado para revisión del Líder de Proyecto y QA |
 # Control de versiones y registro de cambios del informe {.unnumbered}
 
 Conforme a la gestión de la documentación (cláusula 7.2.1 de ISO/IEC/IEEE 12207:2008).
