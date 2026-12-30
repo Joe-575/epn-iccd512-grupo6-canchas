@@ -1,5 +1,5 @@
 ---
-title: "Reservas de Canchas: Cronograma WBS, Matriz de Riesgos y Configuración Git"
+title: "Reservas de Canchas: Cronograma, Riesgos y Configuración"
 subtitle: "Hito Semana 11 — Ingeniería de Software I (ICCD512 - GR1CC)"
 author:
   - "Velez Medina Andy Joel (ROL-01: Líder y QA)"
@@ -7,7 +7,7 @@ author:
   - "Azaña Cabascango Kevin Vinicio (ROL-03: Backend y BD)"
   - "Cahuate Mejico Derek Adrian (ROL-04: UI/UX y Frontend)"
 institute: "Escuela Politécnica Nacional — Facultad de Ingeniería de Sistemas"
-date: "2026-12-29"
+date: "2026-12-14"
 lang: es
 format:
   pdf:
@@ -30,34 +30,35 @@ format:
         \usepackage{booktabs}
         \usepackage{longtable}
         \usepackage{graphicx}
+        \usepackage{etoolbox}
+        \AtBeginEnvironment{longtable}{\footnotesize}
+        \setcounter{section}{1}
 ---
 
 ## Ficha de Control Documental {.unnumbered}
 
 | Campo | Detalle |
 | :--- | :--- |
-| **Código del Documento** | `SGA-FIS-G6-PLN-011` |
-| **Versión** | `1.1.0` |
-| **Hito / Semana** | Semana 11 — Planificación, riesgos MMMR y configuración Git |
+| **Código del Documento** | `SGA-FIS-G6-PLAN-011` |
+| **Versión** | `1.1` |
+| **Hito / Semana** | Semana 11 — Planificación y gestión de riesgos |
 | **Normas Aplicadas** | `ISO/IEC/IEEE 12207:2008`, `ISO/IEC/IEEE 15289:2019` |
 | **Módulo** | Grupo 6 — Reservas de Canchas |
 | **Estado** | `En Revisión` |
-| **Fecha de Emisión** | `2026-12-29` |
+| **Fecha de Emisión** | `2026-12-14` |
 
-## Alcance del documento {.unnumbered}
+# Planificación y gestión de riesgos — Hito Semana 11
 
-Este documento describe la organización del trabajo, los riesgos identificados y la gestión de los archivos del proyecto. Corresponde al Hito de la Semana 11 (Avance del Proyecto — Aporte 2) y se basa en los siguientes procesos de la norma ISO/IEC/IEEE 12207:2008: planificación del proyecto (6.3.1), evaluación y control (6.3.2), gestión de riesgos (6.3.4), documentación (7.2.1), gestión de la configuración (7.2.2) y revisión del software (7.2.6).
+Esta sección describe la organización del trabajo, los riesgos identificados y la gestión de los archivos del proyecto. Corresponde al Hito de la Semana 11 (Avance del Proyecto — Aporte 2) y se basa en los siguientes procesos de la norma ISO/IEC/IEEE 12207:2008: planificación del proyecto (6.3.1), evaluación y control (6.3.2), gestión de riesgos (6.3.4), documentación (7.2.1), gestión de la configuración (7.2.2) y revisión del software (7.2.6).
 
-# Cronograma del proyecto (Semanas 9 a 16) y Red de Tareas (EDT)
+## Cronograma del proyecto (Semanas 9 a 16) y Red de Tareas (EDT)
 
 El proyecto se ejecuta en un ciclo iterativo-incremental durante 8 semanas, de la 9 a la 16. Al final de cada hito se revisa lo realizado y se guarda esa versión antes de iniciar la etapa siguiente.
 
 **Cronograma maestro de hitos y entregables (Semanas 9 a 16)**
 
-\footnotesize
-
 | Sem. | Hito del sílabo | Entregable obligatorio | Responsable principal | Evidencia y línea base |
-|----|----------|--------------------|----------------|---------------------|
+|:--------|:---------------------|:-----------------------------------|:---------------------------|:-----------------------------|
 | 9 | Definición del proyecto (Aporte 1) | Acta de constitución, estudio del problema, alcance (SÍ/NO), matriz de roles y firmas. | Analista de Req. (Joseph Cruz) / Todo el equipo | Línea Base v1.0 en docs/01-acta-alcance |
 | 10 | Preparación y levantamiento | Estimación de tareas, riesgos iniciales, definición del stack y apertura de tablero Kanban. | Líder de Proyecto y QA (Joel Velez) | Repositorio inicial y tablero Kanban con tarjetas |
 | 11 | Avance del proyecto (Aporte 2) | Cronograma detallado (EDT), matriz de riesgos MMMR y arquitectura inicial del repositorio Git. | Líder de Proyecto y QA (Joel Velez) | Línea Base v0.9-s11 en docs/02-plan-riesgos; commits de los 4 integrantes |
@@ -67,23 +68,19 @@ El proyecto se ejecuta en un ciclo iterativo-incremental durante 8 semanas, de l
 | 15 | Elaboración del prototipo (MVP) | Implementación funcional del MVP (HTML/CSS/JS + Node/Express + PostgreSQL) con validaciones activas. | Backend (Kevin Azaña) y Frontend (Derek Cahuate) | Ramas integradas en develop, Pull Requests y pruebas de integración |
 | 16 | Revisión del prototipo final (Cierre) | Sistema desplegado en Render, informe de pruebas V&V (Postman), manual de usuario y defensa oral. | Líder QA (Joel Velez) y Analista (Joseph Cruz) | Línea Base v2.0-final; matriz V&V ejecutada, manual e historial Git |
 
-\normalsize
-
 **Red de Tareas, Estimación de Esfuerzo y Ruta Crítica (Semanas 11 a 16)**
 
 Para distribuir la carga y controlar dependencias, la siguiente tabla divide el trabajo restante en tareas medidas en horas-persona (h-p). Se señalan las tareas de la ruta crítica, es decir, aquellas cuyo retraso retrasa todo el proyecto.
 
-\footnotesize
-
 | ID | Tarea / Paquete de trabajo (EDT) | Sem. | Esfuerzo | Dep. | Responsable(s) | Ruta crítica |
-|-----|------------------------|-----|------|------|----------|----|
+|:----------|:------------------------------------------|:-----------|:--------------|:------------|:--------------------|:-----------|
 | T-01 | Configurar repositorio GitHub, ramas protegidas (main/develop), tablero Kanban y plantillas (.github). | 11 | 3 h-p | Hito S9 | Joel Velez | Sí |
 | T-02 | Formalizar cronograma detallado, matriz de riesgos MMMR y primeros commits equitativos. | 11 | 5 h-p | T-01 | Todo el equipo | Sí |
 | T-03 | Redactar SRS completo (RF, reglas de negocio críticas, RNF ISO/IEC 25000 y casos de uso). | 12 | 10 h-p | T-02 | Joseph Cruz | Sí |
 | T-04 | Diseñar DER, modelo relacional normalizado, diccionario de datos y scripts DDL/Seeds PostgreSQL. | 12 | 10 h-p | T-03 | Kevin Azaña | Sí |
-| T-05 | Definir arquitectura multicapa (routes, controllers, services, repositories) y contratos API REST. | 13 | 6 h-p | T-03, T-04 | Kevin Azaña | Sí |
+| T-05 | Definir arquitectura multicapa (routes $\rightarrow$ controllers $\rightarrow$ services $\rightarrow$ repositories) y contratos API REST. | 13 | 6 h-p | T-03, T-04 | Kevin Azaña | Sí |
 | T-06 | Diseñar wireframes y prototipos navegables de todas las vistas (Estudiante y Administrador) en Figma/Stitch IA. | 13–14 | 10 h-p | T-03 | Derek Cahuate | Sí |
-| T-07 | Ejecutar revisión técnica por pares de Arquitectura y Mockups y consolidar Línea Base S14. | 14 | 3 h-p | T-05, T-06 | Todo el equipo | Sí |
+| T-07 | Ejecutar revisión técnica por pares de Arquitectura + Mockups y consolidar Línea Base S14. | 14 | 3 h-p | T-05, T-06 | Todo el equipo | Sí |
 | T-08 | Implementar autenticación JWT, control de roles (RBAC) y CRUD de espacios y franjas en Express. | 14–15 | 12 h-p | T-05 | Kevin Azaña | Sí |
 | T-09 | Implementar motor de reservas, transacciones anti-cruce, validación de duplicidad, aforo y reportes SQL. | 15 | 12 h-p | T-08 | Kevin Azaña | Sí |
 | T-10 | Construir vistas responsivas HTML5/CSS3/JS e integrar consumo fetch() y alertas de validación con la API. | 14–15 | 18 h-p | T-06, T-08 | Derek Cahuate | Sí |
@@ -91,148 +88,143 @@ Para distribuir la carga y controlar dependencias, la siguiente tabla divide el 
 | T-12 | Redactar Manual de Usuario y actualizar la matriz de trazabilidad bidireccional final. | 16 | 6 h-p | T-10 | Joseph Cruz | No |
 | T-13 | Desplegar MVP en Render + PostgreSQL, auditar historial Git y ejecutar ensayo de defensa oral. | 16 | 6 h-p | T-11, T-12 | Todo el equipo | Sí |
 
-\normalsize
-
 **Mecanismos de evaluación y control (cláusula 6.3.2)**
 
 - **Reunión semanal:** el líder, Joel Velez, dirige una reunión para comparar el avance real con lo planificado, actualizar el tablero y revisar los riesgos.
-- **Revisión de aportes en Git:** cada semana se revisan los commits (con `git shortlog -sn`) y los Pull Requests de los 4 integrantes, desde la Semana 11.
+- **Revisión de aportes en Git:** cada semana se revisan los commits (con git shortlog -sn) y los Pull Requests de los 4 integrantes, desde la Semana 11.
 - **Margen de tiempo:** la programación de la base (inicio de sesión y catálogo) comienza en la segunda mitad de la Semana 14 y se reserva un margen al final de la Semana 15 para corregir errores y ensayar la publicación.
 
-# Matriz de riesgos del software — Plan MMMR (cláusula 6.3.4)
+## Matriz de riesgos del software — Plan MMMR (Cláusula 6.3.4)
 
-Conforme a la gestión de riesgos (cláusula 6.3.4), se aplica el plan MMMR (Mitigación, Monitoreo y Manejo del Riesgo). A cada riesgo se le asigna un valor de exposición mediante la fórmula E = P × I.
+Conforme a la gestión de riesgos (cláusula 6.3.4), se aplica el plan MMMR (Mitigación, Monitoreo y Manejo del Riesgo). A cada riesgo se le asigna un valor de exposición mediante la fórmula E = P × I:
 
-**Escalas:** Probabilidad (P): 1 Baja (< 25 %), 2 Moderada (25–50 %), 3 Alta (51–75 %), 4 Muy alta (> 75 %). Impacto (I): 1 Insignificante, 2 Tolerable, 3 Grave, 4 Catastrófico. Nivel (E = P × I): Bajo (1–3), Medio (4–7), Alto (8–11), Crítico (12–16).
-
-\scriptsize
+Escalas: Probabilidad (P): 1 Baja (< 25 %), 2 Moderada (25–50 %), 3 Alta (51–75 %), 4 Muy alta (> 75 %). Impacto (I): 1 Insignificante, 2 Tolerable, 3 Grave, 4 Catastrófico. Nivel (E = P × I): Bajo (1–3), Medio (4–7), Alto (8–11), Crítico (12–16).
 
 | ID | Riesgo y categoría | P | I | Nivel | Mitigación (Preventiva) | Monitoreo y contingencia (MMMR) | Responsable |
-|-----|------------|--|--|------|--------------------|--------------------|---------|
-| R-01 | Técnico: conflictos de horario mal validados (cruces no detectados en solicitudes simultáneas). | 3 | 4 | 12 (Crítico) | Revisar el horario en el servidor dentro de una transacción y, además, poner en la base de datos una restricción que no permita dos reservas activas para la misma cancha, fecha y horario. | Monitoreo: en la Semana 15, al enviar dos reservas iguales a la vez desde Postman, el sistema acepta las dos. Contingencia: bloquear el registro durante la reserva (SELECT ... FOR UPDATE) y responder con un aviso de conflicto (HTTP 409). | Kevin Azaña |
-| R-02 | Cronograma: retrasos por una estimación incorrecta de la duración de las tareas. | 3 | 3 | 9 (Alto) | Dividir el trabajo en tareas de máximo 4 a 6 horas, iniciar la programación en la Semana 14 y reservar un margen al final de la Semana 15. | Monitoreo: el viernes, más del 20 % de las tareas de la semana siguen sin terminar. Contingencia: priorizar solo las cuatro funciones principales del MVP y posponer los detalles visuales. | Joel Velez |
-| R-03 | Técnico / Oper.: pérdida de datos por fallo de BD, borrado accidental o falta de respaldo. | 2 | 4 | 8 (Alto) | Guardar en /database todos los scripts y datos de prueba, usar transacciones y no subir contraseñas al repositorio. | Monitoreo: errores al crear las tablas o caída de PostgreSQL, en local o en la nube. Contingencia: ejecutar scripts/setup-db.sh para volver a crear la base con sus datos en otro servidor, en menos de 2 minutos. | Kevin Azaña |
-| R-04 | Operacional: pantallas difíciles de usar o mensajes de error poco claros. | 2 | 3 | 6 (Medio) | Revisar los diseños en Figma/Stitch IA antes de programar y usar avisos claros para cruces, duplicados y capacidad. | Monitoreo: los usuarios de prueba tardan más de 2 minutos en reservar o no entienden por qué se rechazó. Contingencia: reducir la reserva a 3 pasos (Fecha, Cancha, Horario) y mostrar mensajes directos. | Derek Cahuate |
-| R-05 | Operacional: reparto desigual de commits o ausencia temporal de un integrante. | 2 | 4 | 8 (Alto) | Asignar tareas cada semana según el rol y revisar los commits semanalmente. | Monitoreo: un integrante pasa una semana entera sin commits o sin revisar Pull Requests. Contingencia: cobertura cruzada en parejas (Joel con Kevin y Joseph con Derek) y registro en un acta de cómo se repartió el trabajo. | Joel Velez |
-| R-06 | Cronograma: incorporación de funciones no planificadas. | 3 | 3 | 9 (Alto) | Tomar como base el alcance firmado en el acta (Semana 9) y aprobar cualquier cambio entre todo el equipo. | Monitoreo: se solicitan funciones fuera del MVP (pagos, torneos, arbitraje o aplicación móvil). Contingencia: registrarlas en la lista de pendientes futuros, sin cambiar lo acordado. | Joseph Cruz |
-| R-07 | Técnico / Oper.: fallo o indisponibilidad de las herramientas gratuitas. | 2 | 3 | 6 (Medio) | Usar plataformas gratuitas confiables, guardar los diseños en docs/04-arquitectura-uiux/ y tener copias locales del repositorio. | Monitoreo: el servicio cae más de 4 horas o se agota la cuota gratuita. Contingencia: pasar a otro servicio gratuito (Railway, Vercel o Neon) o trabajar en local. | Joel Velez |
-| R-08 | Técnico: falta de correspondencia entre el sistema construido y los requisitos de la Semana 12. | 2 | 3 | 6 (Medio) | Llevar una tabla que relacione cada requisito con su código, su pantalla y su prueba, y revisarla en cada Pull Request. | Monitoreo: en las Semanas 14 o 15 aparecen diferencias entre los requisitos y la base de datos. Contingencia: actualizar el documento de requisitos o corregir el código antes de la Semana 16. | Joseph Cruz |
-| R-09 | Técnico / Cron.: fallo de la publicación o de la configuración durante la defensa. | 2 | 4 | 8 (Alto) | Ensayar la publicación completa en Render 72 horas antes de la defensa y marcar la versión estable. | Monitoreo: en el ensayo hay errores de conexión, caída de la base o lentitud del sistema. Contingencia: usar una copia local preparada, con datos de prueba y la colección de Postman. | Joel Velez |
-| R-10 | Operacional: uso de herramientas de IA sin comprensión del código o del diseño, lo que afectaría la defensa oral. | 2 | 4 | 8 (Alto) | Revisar cada Pull Request entre pares, declarar el uso de IA según las reglas y realizar sesiones internas de explicación del código. | Monitoreo: un integrante no puede explicar una parte del código o una pantalla en el ensayo. Contingencia: realizar una sesión de repaso y agregar comentarios cortos en las partes importantes. | Todo el equipo |
+|:--------|:--------------------|:-----|:-----|:-------------|:-------------------------|:------------------------------|:---------------|
+| R-01 | Técnico: Conflictos de horario mal validados (cruces no detectados en solicitudes simultáneas). | 3 | 4 | 12 (Crítico) | Revisar el horario en el servidor dentro de una transacción y, además, poner en la base de datos una restricción que no permita dos reservas activas para la misma cancha, fecha y horario. | Monitoreo: en la Semana 15, al enviar dos reservas iguales a la vez desde Postman, el sistema acepta las dos. Contingencia: bloquear el registro durante la reserva (SELECT ... FOR UPDATE) y responder con un mensaje de conflicto (HTTP 409). | Kevin Azaña |
+| R-02 | Cronograma: retrasos por una estimación incorrecta de la duración de las tareas. | 3 | 3 | 9 (Alto) | Dividir el trabajo en tareas de máximo 4 a 6 horas, iniciar la programación en la Semana 14 y reservar un margen al final de la Semana 15. | Monitoreo: el viernes, más del 20 % de las tareas de la semana permanecen sin concluir. Contingencia: priorizar solo las cuatro funciones principales del MVP y posponer los detalles visuales. | Joel Velez |
+| R-03 | Técnico / Oper.: Pérdida de datos por fallo de BD, borrado accidental o falta de respaldo. | 2 | 4 | 8 (Alto) | Almacenar en /database todos los scripts y datos de prueba, utilizar transacciones y no incluir contraseñas en el repositorio. | Monitoreo: errores al crear las tablas o caída de PostgreSQL, en local o en la nube. Contingencia: ejecutar scripts/setup-db.sh para recrear la base con sus datos en otro servidor, en menos de 2 minutos. | Kevin Azaña |
+| R-04 | Operacional: pantallas difíciles de usar o mensajes de error poco claros. | 2 | 3 | 6 (Medio) | Revisar los diseños en Figma/Stitch IA antes de programar y usar avisos claros para cruces, duplicados y capacidad. | Monitoreo: los usuarios de prueba tardan más de 2 minutos en reservar o no comprenden el motivo del rechazo de una solicitud. Contingencia: reducir la reserva a 3 pasos (Fecha $\rightarrow$ Cancha $\rightarrow$ Horario) y mostrar mensajes directos. | Derek Cahuate |
+| R-05 | Operacional: distribución desigual de commits o ausencia temporal de un integrante. | 2 | 4 | 8 (Alto) | Asignar tareas cada semana según el rol y revisar los commits semanalmente. | Monitoreo: un integrante pasa una semana completa sin commits ni revisión de Pull Requests. Contingencia: cobertura cruzada en parejas (Joel con Kevin y Joseph con Derek) y registro en un acta de la distribución del trabajo. | Joel Velez |
+| R-06 | Cronograma: incorporación de funciones no planificadas. | 3 | 3 | 9 (Alto) | Tomar como base el alcance firmado en el acta (Semana 9) y someter cualquier cambio a la aprobación de todo el equipo. | Monitoreo: se solicitan funciones fuera del MVP (pagos, torneos, arbitraje o aplicación móvil). Contingencia: registrarlas en la lista de pendientes futuros, sin modificar lo acordado. | Joseph Cruz |
+| R-07 | Técnico / Oper.: fallo o indisponibilidad de las herramientas gratuitas. | 2 | 3 | 6 (Medio) | Utilizar plataformas gratuitas confiables, almacenar los diseños en docs/04-arquitectura-uiux/ y mantener copias locales del repositorio. | Monitoreo: el servicio permanece caído más de 4 horas o se agota la cuota gratuita. Contingencia: migrar a otro servicio gratuito (Railway, Vercel o Neon) o trabajar en local. | Joel Velez |
+| R-08 | Técnico: falta de correspondencia entre el sistema construido y los requisitos de la Semana 12. | 2 | 3 | 6 (Medio) | Mantener una tabla que relacione cada requisito con su código, su pantalla y su prueba, y revisarla en cada Pull Request. | Monitoreo: en las Semanas 14 o 15 se detectan diferencias entre los requisitos y la base de datos. Contingencia: actualizar el documento de requisitos o corregir el código antes de la Semana 16. | Joseph Cruz |
+| R-09 | Técnico / Cron.: fallo de la publicación o de la configuración durante la defensa. | 2 | 4 | 8 (Alto) | Ensayar la publicación completa en Render 72 horas antes de la defensa y etiquetar la versión estable. | Monitoreo: en el ensayo se presentan errores de conexión, caída de la base de datos o lentitud del sistema. Contingencia: utilizar una copia local preparada, con datos de prueba y la colección de Postman. | Joel Velez |
+| R-10 | Operacional: uso de herramientas de IA sin comprensión del código o del diseño, lo que afectaría la defensa oral. | 2 | 4 | 8 (Alto) | Revisar cada Pull Request entre pares, declarar el uso de IA conforme a las reglas y realizar sesiones internas de explicación del código. | Monitoreo: un integrante no puede explicar una parte del código o una pantalla en el ensayo. Contingencia: realizar una sesión de repaso y agregar comentarios breves en las partes relevantes. | Todo el equipo |
 
-\normalsize
+## Estrategia de configuración, arquitectura del repositorio Git y control de versiones
 
-# Estrategia de configuración, arquitectura del repositorio Git y control de versiones
+Conforme a la gestión de la configuración (cláusula 7.2.2) y a la revisión del software (cláusula 7.2.6), todos los archivos del proyecto (documentos, scripts, código, pruebas y evidencias) se almacenan y controlan en un único repositorio Git ordenado. Las reglas siguientes resumen la Guía Operativa, Control de Versiones y Convenciones — SGRC-EPN (Grupo 6), v1.1.
 
-Conforme a la gestión de la configuración (cláusula 7.2.2) y a la revisión del software (cláusula 7.2.6), todos los archivos del proyecto (documentos, scripts, código, pruebas y evidencias) se almacenan y controlan en un único repositorio Git ordenado.
-
-**Reglas para manejar el repositorio**
+Reglas para manejar el repositorio
 
 | Aspecto de configuración | Definición y política obligatoria |
-|-------------------|---------------------------------------------------|
-| Repositorio único | Repositorio centralizado del equipo en GitHub: <https://github.com/Joe-575/epn-iccd512-grupo6-canchas>. |
-| Estrategia de ramas | `main` (versiones estables y etiquetadas por hito), `develop` (integración continua), `feature/<modulo>-<rol>`, `fix/<incidencia>` y `docs/<hito>`. |
-| Control de integración | No se realizan cambios directos sobre `main`. Todo cambio ingresa a `develop` mediante Pull Request, con su lista de revisión completa y la aprobación de al menos un integrante. |
-| Convención de commits | Formato Conventional Commits: `tipo(ámbito): descripción breve`. Tipos permitidos: `feat`, `fix`, `docs`, `test`, `refactor` y `chore`. Ej.: `docs(plan): actualizar matriz de riesgos MMMR`. |
-| Etiquetas de línea base | Una etiqueta anotada por hito formal: `v0.9-s11` (Planificación/Git), `v1.0-s12` (SRS/BD), `v1.3-s14` (Arquitectura/Mockups), `v1.4-s15` (MVP) y `v2.0-final` (Entrega y V&V). |
+|:------------------------------|:------------------------------------------------------------------------------------------|
+| Repositorio único | Repositorio centralizado del equipo en GitHub: https://github.com/Joe-575/epn-iccd512-grupo6-canchas. |
+| Estrategia de ramas | main (versiones estables y etiquetadas por hito), develop (integración continua) y ramas temporales de trabajo. Nombre de rama: \<prefijo\>/\<modulo-o-tarea\>-\<sufijo-rol\>, en minúsculas y con guiones. Prefijos en uso: feature, fix y docs. |
+| Control de integración | Está prohibido el push directo a main y a develop. Todo cambio entra a develop con un Pull Request, con su lista de revisión completa y la aprobación de al menos un integrante de otro rol (revisión cruzada). |
+| Sin Issue no hay PR | Todo Pull Request parte de un issue del tablero y lo referencia en su descripción con Closes #\<id\>. |
+| Convención de commits | Formato tipo(ámbito): descripción en infinitivo (#id_issue). Tipos permitidos: feat, fix, docs, test, refactor y chore. Ej.: docs(plan): actualizar matriz de riesgos MMMR (#id_issue). |
+| Etiquetas de línea base | Una etiqueta anotada por hito formal: v0.9-s11 (Planificación/Git), v1.0-s12 (SRS/BD), v1.3-s14 (Arquitectura/Mockups), v1.4-s15 (MVP) y v2.0-final (Entrega y V&V). |
 | Tablero Kanban | Columnas obligatorias: Backlog, Por hacer, En progreso, En revisión/QA y Completado. Cada issue vincula responsable, rol e hito. |
-| Evidencias de participación | Historial de commits por integrante, Pull Requests revisados y tarjetas cerradas por rol, respaldados semanalmente con capturas en `docs/evidencias/` (Anexo B). |
-| Control documental | Los documentos se guardan en `/docs`, separados por hito (01 a 05), con número de versión y registro de cambios (cláusula 7.2.1). |
+| Evidencias de participación | Historial de commits por integrante, Pull Requests revisados y tarjetas cerradas por rol, respaldados semanalmente con capturas en docs/evidencias/ (Anexo B). Auditoría semanal del historial con git shortlog -sn --all. |
+| Archivos excluidos | No se suben al repositorio el archivo .env, la carpeta node_modules ni otros archivos sensibles. |
+| Control documental | Los documentos se guardan en /docs, separados por hito (01 a 05), con número de versión y registro de cambios (cláusula 7.2.1). |
 
 **Arquitectura profesional del repositorio Git**
 
-Las carpetas se organizan según las herramientas del proyecto (HTML5 + CSS3 + JavaScript, Node.js + Express, PostgreSQL, Postman/Thunder Client y Render), y separan la documentación, la base de datos, el servidor, las pantallas y las pruebas.
+Las carpetas se organizan según las herramientas del proyecto (HTML5 + CSS3 + JavaScript, Node.js + Express, PostgreSQL, Postman/Thunder Client y Render), y separan la documentación, la base de datos, el servidor, las pantallas y las pruebas:
 
 **Estructura oficial del repositorio — epn-iccd512-grupo6-canchas**
 
-\footnotesize
-
-```
+```text
 epn-iccd512-grupo6-canchas/
-|-- .github/                      # Gobierno del repositorio y estándares de equipo
+|-- .github/                                # Gobierno del repositorio y estándares de equipo
 |   |-- ISSUE_TEMPLATE/
-|   |   |-- bug_report.md         # Plantilla para reportes de incidencias (QA)
-|   |   `-- feature_request.md    # Plantilla para historias y tareas técnicas
-|   `-- pull_request_template.md  # Checklist obligatorio antes de fusionar a develop
+|   |   |-- bug_report.md                   # Plantilla para reportes de incidencias (QA)
+|   |   `-- feature_request.md              # Plantilla para historias y tareas técnicas
+|   `-- pull_request_template.md            # Checklist obligatorio antes de fusionar a develop
 |
-|-- docs/                         # Gestión Documental (ISO/IEC/IEEE 12207 - Cláusula 7.2.1)
-|   |-- 01-acta-alcance/          # Línea base Semana 9 (Informe v1.0 y Acta firmada)
-|   |-- 02-plan-riesgos/          # Línea base Semana 11 (EDT, Riesgos MMMR y ACS)
-|   |-- 03-srs-bd/                # Línea base Semana 12 (SRS, DER y Diccionario de datos)
-|   |-- 04-arquitectura-uiux/     # Línea base Semana 14 (Arquitectura, Casos de Uso, Figma)
-|   |-- 05-pruebas-manual/        # Línea base Semana 16 (Matriz V&V y Manual de Usuario)
-|   `-- evidencias/               # Capturas semanales de Git, PRs y Kanban (Anexo B)
+|-- docs/                                   # Gestión Documental (ISO/IEC/IEEE 12207 - Cláusula 7.2.1)
+|   |-- 01-acta-alcance/                    # Línea base Semana 9 (Informe v1.0 y Acta firmada)
+|   |-- 02-plan-riesgos/                    # Línea base Semana 11 (EDT, Riesgos MMMR y ACS)
+|   |-- 03-srs-bd/                          # Línea base Semana 12 (SRS, DER y Diccionario de datos)
+|   |-- 04-arquitectura-uiux/               # Línea base Semana 14 (Arquitectura, Casos de Uso, Figma)
+|   |-- 05-pruebas-manual/                  # Línea base Semana 16 (Matriz V&V y Manual de Usuario)
+|   `-- evidencias/                         # Capturas semanales de Git, PRs y Kanban (Anexo B)
 |
-|-- database/                     # Persistencia e Integridad Relacional (PostgreSQL)
+|-- database/                               # Persistencia e Integridad Relacional (PostgreSQL)
 |   |-- schema/
-|   |   |-- 001_init_tables.sql        # Tablas base (Rol, Usuario, Espacio, Franja, Estado, Reserva)
-|   |   |-- 002_constraints_indexes.sql # Llaves foráneas, CHECK de aforo e índice único anti-cruce
-|   |   `-- 003_views_reports.sql      # Vistas SQL para historial y reportes de ocupación
+|   |   |-- 001_init_tables.sql             # Tablas base (Rol, Usuario, Espacio, Franja, Estado, Reserva)
+|   |   |-- 002_constraints_indexes.sql     # Llaves foráneas, CHECK de aforo e índice único anti-cruce
+|   |   `-- 003_views_reports.sql           # Vistas SQL para historial y reportes de ocupación
 |   |-- seeds/
-|   |   `-- 001_seed_dev.sql           # Datos semilla (1 admin, 2 estudiantes, canchas y franjas)
-|   `-- backups/                  # Scripts de respaldo y restauración (Mitigación R-03)
+|   |   `-- 001_seed_dev.sql                # Datos semilla (1 admin, 2 estudiantes, canchas y franjas)
+|   `-- backups/                            # Scripts de respaldo y restauración (Mitigación R-03)
 |
-|-- backend/                      # API REST Multicapa (Node.js + Express)
+|-- backend/                                # API REST Multicapa (Node.js + Express)
 |   |-- src/
-|   |   |-- config/               # Pool de conexión PostgreSQL (pg) y variables de entorno
-|   |   |-- routes/               # Definición de endpoints REST versionados (/api/v1/...)
-|   |   |-- middlewares/          # Autenticación JWT, autorización RBAC y manejo de errores
-|   |   |-- validators/           # Validación sintáctica de entrada (fechas, campos, rangos)
-|   |   |-- controllers/          # Recepción HTTP req/res (sin lógica de negocio pesada)
-|   |   |-- services/             # Lógica de negocio (cruces, duplicidad, aforo y estados)
-|   |   |-- repositories/         # Consultas SQL parametrizadas y transacciones ACID
-|   |   |-- utils/                # Helpers de fechas, respuestas JSON y hashing bcrypt
-|   |   `-- app.js                # Configuración central de Express (CORS, middlewares, rutas)
-|   |-- server.js                 # Punto de entrada y arranque del servidor HTTP
-|   |-- .env.example              # Plantilla de variables de entorno (sin secretos reales)
-|   `-- package.json              # Dependencias (express, pg, bcryptjs, jsonwebtoken, cors, dotenv)
+|   |   |-- config/                         # Pool de conexión PostgreSQL (pg) y variables de entorno
+|   |   |-- routes/                         # Definición de endpoints REST versionados (/api/v1/...)
+|   |   |-- middlewares/                    # Autenticación JWT, autorización RBAC y manejo de errores
+|   |   |-- validators/                     # Validación sintáctica de entrada (fechas, campos, rangos)
+|   |   |-- controllers/                    # Recepción HTTP req/res (sin lógica de negocio pesada)
+|   |   |-- services/                       # Lógica de negocio (cruces, duplicidad, aforo y estados)
+|   |   |-- repositories/                   # Consultas SQL parametrizadas y transacciones ACID
+|   |   |-- utils/                          # Helpers de fechas, respuestas JSON y hashing bcrypt
+|   |   `-- app.js                          # Configuración central de Express (CORS, middlewares, rutas)
+|   |-- server.js                           # Punto de entrada y arranque del servidor HTTP
+|   |-- .env.example                        # Plantilla de variables de entorno (sin secretos reales)
+|   `-- package.json                        # Dependencias (express, pg, bcryptjs, jsonwebtoken, cors, dotenv)
 |
-|-- frontend/                     # Capa de Presentación Responsiva (HTML5 + CSS3 + JS)
+|-- frontend/                               # Capa de Presentación Responsiva (HTML5 + CSS3 + JS)
 |   |-- public/assets/
-|   |   |-- img/                  # Logotipos EPN, íconos y fotografías de canchas
-|   |   `-- styles/               # base.css, layout.css y components.css
+|   |   |-- img/                            # Logotipos EPN, íconos y fotografías de canchas
+|   |   `-- styles/                         # base.css, layout.css y components.css
 |   |-- views/
-|   |   |-- index.html            # Inicio de sesión y registro de usuarios
-|   |   |-- estudiante/           # dashboard.html (disponibilidad/reserva) e historial.html
-|   |   `-- admin/                # dashboard.html, espacios.html y reportes.html
+|   |   |-- index.html                      # Inicio de sesión y registro de usuarios
+|   |   |-- estudiante/                     # dashboard.html (disponibilidad/reserva) e historial.html
+|   |   `-- admin/                          # dashboard.html, espacios.html y reportes.html
 |   `-- js/
-|       |-- config.js             # URL base de la API (entorno local vs Render)
-|       |-- api/                  # Clientes fetch() desacoplados (auth, espacios, reservas)
-|       |-- components/           # Renderizado reutilizable (navbar, toasts, badges de estado)
-|       `-- pages/                # Control de eventos específico por cada vista HTML
+|       |-- config.js                       # URL base de la API (entorno local vs Render)
+|       |-- api/                            # Clientes fetch() desacoplados (auth, espacios, reservas)
+|       |-- components/                     # Renderizado reutilizable (navbar, toasts, badges de estado)
+|       `-- pages/                          # Control de eventos específico por cada vista HTML
 |
-|-- tests/                        # Verificación y Validación (QA - Semana 16)
-|   |-- postman/                  # Colección ejecutable y entorno Postman/Thunder Client
-|   `-- evidencias-vv/            # Evidencias exportadas de la Matriz de Casos de Prueba
+|-- tests/                                  # Verificación y Validación (QA - Semana 16)
+|   |-- postman/                            # Colección ejecutable y entorno Postman/Thunder Client
+|   `-- evidencias-vv/                      # Evidencias exportadas de la Matriz de Casos de Prueba
 |
-|-- scripts/                      # Automatización de entorno local
-|   `-- setup-db.sh               # Script para recrear BD y cargar semillas en un paso
+|-- scripts/                                # Automatización de entorno local
+|   `-- setup-db.sh                         # Script para recrear BD y cargar semillas en un paso
 |
-|-- .gitignore                    # Exclusión de node_modules, .env y archivos temporales
-|-- CONTRIBUTING.md               # Normas de ramas, commits y Pull Requests del equipo
-`-- README.md                     # Guía de arquitectura, instalación local y despliegue
+|-- .gitignore                              # Exclusión de node_modules, .env y archivos temporales
+|-- CONTRIBUTING.md                         # Normas de ramas, commits y Pull Requests del equipo
+`-- README.md                               # Guía de arquitectura, instalación local y despliegue
 ```
 
-\normalsize
+Justificación de la organización del repositorio
 
-**Justificación de la organización del repositorio**
+- **Separación de responsabilidades:** el servidor sigue el orden de rutas, controladores, servicios y repositorios. Las validaciones importantes residen en services/ y las consultas a la base de datos en repositories/, de modo que el código no se mezcla.
+- **Integración con otros grupos:** dado que la API está versionada (/api/v1/canchas/...) y los scripts SQL están separados, es posible conectarse con los demás grupos del paralelo (1 a 5 y 7), compartiendo la base de datos o consumiendo la API.
+- **Correspondencia con la rúbrica:** la carpeta docs/ contiene los 5 hitos del sílabo (Semanas 9, 11, 12, 14 y 16), lo que facilita revisar el avance y preparar la defensa.
 
-- **Separación de responsabilidades:** el servidor sigue el orden de rutas, controladores, servicios y repositorios. Las validaciones importantes residen en `services/` y las consultas a la base de datos en `repositories/`, de modo que el código no se mezcla.
-- **Integración con otros grupos:** dado que la API está versionada (`/api/v1/canchas/...`) y los scripts SQL están separados, es posible conectarse con los demás grupos del paralelo (1 a 5 y 7), compartiendo la base de datos o consumiendo la API.
-- **Correspondencia con la rúbrica:** la carpeta `docs/` contiene los 5 hitos del sílabo (Semanas 9, 11, 12, 14 y 16), lo que facilita revisar el avance y preparar la defensa.
-
-# Plan de primeros commits equitativos y línea base v0.9-s11
+## Plan de primeros commits equitativos y línea base v0.9-s11
 
 Para cumplir con lo que exige el Hito de la Semana 11 y practicar el trabajo con ramas y revisión entre pares, se sigue este orden:
 
-\footnotesize
-
 | Paso | Integrante y rol | Rama Git | Entregable inicial en Semana 11 | Mensaje de commit convencional | Revisor PR |
-|---|-------|-------|-------------------|-------------------|-----|
-| 1 | Joel Velez (Líder y QA) | main a develop | Inicializa el repositorio, crea la jerarquía de carpetas, .gitignore, README.md, CONTRIBUTING.md y plantillas. | chore(repo): inicializar estructura base del proyecto y plantillas git | Base inicial |
+|:---------|:-----------------|:------------------|:--------------------------------|:-----------------------------|:---------------|
+| 1 | Joel Velez (Líder y QA) | main $\rightarrow$ develop | Inicializa el repositorio, crea la jerarquía de carpetas, .gitignore, README.md, CONTRIBUTING.md y plantillas. | chore(repo): inicializar estructura base del proyecto y plantillas git | Base inicial |
 | 2 | Joseph Cruz (Analista Req.) | docs/s11-plan-riesgos | Sube el entregable de Semana 9 en docs/01-acta-alcance/ y el informe actualizado de Semana 11 en docs/02-plan-riesgos/. | docs(plan): incorporar entregables de semana 9 y plan de riesgos s11 | Joel Velez |
 | 3 | Kevin Azaña (Backend) | feature/setup-backend-bd | Configura backend/package.json, .env.example, esqueleto de app.js/server.js con endpoint /api/v1/health y plantilla database/schema/001_init_tables.sql. | chore(backend): configurar estructura express, env y esquema inicial sql | Joel Velez |
 | 4 | Derek Cahuate (UI/UX y Front) | feature/setup-frontend-ui | Crea la estructura inicial de frontend/views/index.html, hojas de estilo base.css/layout.css y archivo frontend/js/config.js. | feat(frontend): crear estructura base html, estilos globales y config api | Kevin Azaña |
-| 5 | Joel Velez (Líder y QA) | develop a main | Agrega esqueleto de colección en tests/postman/, consolida PRs aprobados en main y publica la etiqueta de línea base v0.9-s11. | test(qa): agregar estructura inicial postman y cerrar linea base v0.9-s11 | Joseph Cruz |
+| 5 | Joel Velez (Líder y QA) | develop $\rightarrow$ main | Agrega esqueleto de colección en tests/postman/, consolida PRs aprobados en main y publica la etiqueta de línea base v0.9-s11. | test(qa): agregar estructura inicial postman y cerrar linea base v0.9-s11 | Joseph Cruz |
 
-\normalsize
+# Control de versiones y registro de cambios del informe (Cláusula 7.2.1) {.unnumbered}
+
+| Versión | Fecha / Hito | Responsable | Descripción de cambios realizados |
+|:------------|:--------------------|:----------------------|:------------------------------------------------------------------|
+| v1.0 | Semana 9 | Todo el equipo | Emisión inicial del Informe Técnico: estudio del problema, partes interesadas, alcance, Acta de Constitución firmada por los 4 integrantes y matriz de roles. |
+| v1.1 | 14/12/2026 (Semana 11) | Joel Velez / Joseph Cruz | Actualización del Hito Semana 11: cronograma con tareas, horas y ruta crítica, riesgos con plan MMMR, organización del repositorio Git, plan de primeros commits |
