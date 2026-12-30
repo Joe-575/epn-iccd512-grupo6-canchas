@@ -1,0 +1,373 @@
+---
+title: "Reservas de Canchas: Especificación de Requerimientos (SRS) y Diseño de Base de Datos"
+subtitle: "Hito Semana 12 — Ingeniería de Software I (ICCD512 - GR1CC)"
+author:
+  - "Velez Medina Andy Joel (ROL-01: Líder y QA)"
+  - "Cruz Valarezo Joseph Daniel (ROL-02: Analista y Docs)"
+  - "Azaña Cabascango Kevin Vinicio (ROL-03: Backend y BD)"
+  - "Cahuate Mejico Derek Adrian (ROL-04: UI/UX y Frontend)"
+institute: "Escuela Politécnica Nacional — Facultad de Ingeniería de Sistemas"
+date: "2026-12-29"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry:
+      - top=1.5cm
+      - bottom=1.5cm
+      - left=1.5cm
+      - right=1.5cm
+    fontsize: 10pt
+    linestretch: 1.12
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    include-in-header:
+      text: |
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.5em}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{graphicx}
+---
+
+## Ficha de Control Documental {.unnumbered}
+
+| Campo | Detalle |
+| :--- | :--- |
+| **Código del Documento** | `SGA-FIS-G6-SRS-012` |
+| **Versión** | `1.2.0` |
+| **Hito / Semana** | Semana 12 — Especificación de Requerimientos (SRS) y diseño de base de datos |
+| **Normas Aplicadas** | `ISO/IEC/IEEE 12207:2008`, `ISO/IEC/IEEE 15289:2019`, `ISO/IEC/IEEE 29148:2018` |
+| **Módulo** | Grupo 6 — Reservas de Canchas |
+| **Estado** | `En Revisión` |
+| **Fecha de Emisión** | `2026-12-29` |
+
+## Convenciones y nota de integración con el Hub {.unnumbered}
+
+Este documento conserva los requisitos aprobados del Hito de la Semana 12 y los alinea con el contrato del Hub institucional (`epn-iccd512-sistema-integrado`). Los cambios derivados de esa integración están registrados en el control de cambios CR-01 (sección *Control de cambios CR-01*) y señalados en el texto.
+
+- **Hub:** aplicación central que provee registro, inicio de sesión, emisión de JWT, barra de navegación y la base de datos compartida `sga_fis_epn`. El módulo del Grupo 6 se monta bajo `/api/v1/grupo-6` y `/modulos/grupo-6/`.
+- **Administrador:** en este documento, el término equivale al rol global `GESTOR` con el permiso de módulo `ENCARGADO_CANCHAS`, o al rol global `ADMIN`.
+- **Estudiante:** equivale al rol global `ESTUDIANTE`.
+- El rol global `DOCENTE` no tiene funciones asignadas en el MVP. [COMPLETAR: confirmar con el equipo si un docente puede solicitar espacios].
+
+# Especificación de requerimientos de software (SRS)
+
+Esta sección especifica los requerimientos funcionales, las reglas de negocio, los requerimientos no funcionales, los casos de uso y la matriz de trazabilidad del sistema de gestión y reserva de canchas. Se elabora conforme al proceso de análisis de requisitos de ISO/IEC/IEEE 12207:2008 y toma como referencia los atributos de calidad de ISO/IEC 25000.
+
+## Requerimientos funcionales
+
+Los requerimientos funcionales describen los servicios y comportamientos que el sistema debe proporcionar a sus usuarios y administradores. La columna *Implementación* indica si el requerimiento lo desarrolla el módulo del Grupo 6 o lo provee el Hub (CR-01).
+
+| ID | Requerimiento funcional | Implementación |
+|------|--------------------------------------------------------------|-------------|
+| RF-01 | El sistema debe permitir el registro de un usuario con nombre completo, correo institucional y contraseña. | Hub (`POST /api/v1/auth/register`) |
+| RF-02 | El sistema debe validar que el correo institucional no exista previamente antes de crear la cuenta. | Hub (`core.usuarios`, correo único) |
+| RF-03 | El sistema debe permitir el inicio de sesión mediante correo y contraseña, devolviendo un token JWT. | Hub (`POST /api/v1/auth/login`) |
+| RF-04 | El sistema debe restringir el acceso a las funciones del módulo según los roles globales del Hub: `ESTUDIANTE` para consulta y reserva, y `GESTOR` con permiso `ENCARGADO_CANCHAS` o `ADMIN` para la administración. | Módulo (`auth.requireRole`, `auth.requireModulePermission`) |
+| RF-05 | El administrador debe poder crear espacios deportivos indicando nombre, deporte, ubicación, capacidad máxima y estado. | Módulo |
+| RF-06 | El administrador debe poder consultar, modificar y desactivar lógicamente un espacio deportivo (activo = falso). | Módulo |
+| RF-07 | El administrador debe poder crear, consultar, modificar y activar o desactivar franjas horarias. | Módulo |
+| RF-08 | El estudiante debe poder consultar la disponibilidad de los espacios deportivos por fecha y franja horaria. | Módulo |
+| RF-09 | El estudiante debe poder registrar una reserva indicando espacio, fecha, franja horaria, cantidad de personas y motivo. | Módulo |
+| RF-10 | El sistema debe rechazar automáticamente toda reserva que se solape con otra reserva activa en la misma cancha, fecha y franja horaria. | Módulo |
+| RF-11 | El sistema debe rechazar automáticamente toda reserva duplicada de un mismo usuario en la misma fecha y franja horaria. | Módulo |
+| RF-12 | El sistema debe rechazar automáticamente toda reserva cuya cantidad de personas supere la capacidad máxima del espacio. | Módulo |
+| RF-13 | El administrador debe poder aprobar una reserva en estado `PENDIENTE`. | Módulo |
+| RF-14 | El administrador debe poder cancelar una reserva en estado `PENDIENTE` o `APROBADA`, registrando la observación en el campo `observacion_admin`. | Módulo |
+| RF-15 | El administrador debe poder finalizar una reserva en estado `APROBADA`. | Módulo |
+| RF-16 | El sistema debe impedir cambios de estado que no correspondan a las transiciones válidas definidas. | Módulo |
+| RF-17 | El estudiante debe poder consultar el historial de sus propias reservas y el estado actual de cada una. | Módulo |
+| RF-18 | El administrador debe poder consultar un reporte resumen de ocupación por espacio y rango de fechas. | Módulo |
+
+## Reglas de negocio y validaciones críticas
+
+Las reglas de negocio establecen las restricciones que el sistema debe cumplir en todo momento para evitar conflictos de horario, duplicidades y exceso de aforo.
+
+| ID | Regla de negocio |
+|------|--------------------------------------------------------------------------|
+| RN-01 | Una reserva se considera activa únicamente cuando se encuentra en estado `PENDIENTE` o `APROBADA`. |
+| RN-02 | No puede existir más de una reserva activa para la misma cancha, fecha y franja horaria (restricción `grupo6.uq_reserva_activa_cancha`). |
+| RN-03 | No puede existir más de una reserva activa para el mismo usuario en la misma fecha y franja horaria, sin importar la cancha (restricción `grupo6.uq_reserva_activa_usuario`). |
+| RN-04 | Una reserva solo puede registrarse si `cantidad_personas` es mayor que 0 y menor o igual a `grupo6.espacios.capacidad_maxima`. |
+| RN-05 | Una reserva solo puede registrarse si el espacio tiene estado Disponible y activo = verdadero. |
+| RN-06 | Una reserva solo puede registrarse si la franja horaria tiene activa = verdadero. |
+| RN-07 | Los únicos estados válidos de una reserva son: `PENDIENTE`, `APROBADA`, `CANCELADA` y `FINALIZADA`, almacenados como texto con restricción CHECK (CR-01). |
+| RN-08 | Las transiciones válidas son: `PENDIENTE` a `APROBADA`, `PENDIENTE` a `CANCELADA`, `APROBADA` a `CANCELADA` y `APROBADA` a `FINALIZADA`. Las demás transiciones son inválidas. |
+| RN-09 | Cuando una reserva cambia a estado `CANCELADA`, su horario queda liberado para nuevas solicitudes. |
+| RN-10 | La baja de espacios y franjas es lógica (activo = falso); no se permite borrado físico para conservar el historial. La habilitación de las cuentas de usuario la gestiona el Hub (`core.usuarios.activo`). |
+| RN-11 | Una reserva se crea inicialmente en estado `PENDIENTE` y solo el administrador puede realizar cambios posteriores de estado. |
+| RN-12 | Toda reserva debe registrar automáticamente `fecha_creacion` y `fecha_actualizacion`. |
+
+## Requerimientos no funcionales
+
+Los requerimientos no funcionales describen los atributos de calidad del sistema, organizados según las categorías de ISO/IEC 25000.
+
+| ID | Categoría (ISO/IEC 25000) | Requerimiento no funcional |
+|-------|--------------------|-----------------------------------------------------|
+| RNF-01 | Adecuación funcional | El sistema debe cubrir los módulos de usuarios, espacios, franjas, reservas y reportes definidos en el alcance del MVP. |
+| RNF-02 | Eficiencia de desempeño | Las consultas de disponibilidad y registro de reservas deben responder en menos de 2 segundos con hasta 100 reservas activas. |
+| RNF-03 | Compatibilidad | La interfaz web debe funcionar en las versiones actuales de Chrome, Firefox y Edge. |
+| RNF-04 | Usabilidad | La interfaz debe ser responsiva desde 360 px de ancho y mostrar mensajes de error claros en español cuando se rechace una solicitud. |
+| RNF-05 | Fiabilidad | Las operaciones de reserva deben ejecutarse dentro de transacciones ACID para evitar condiciones de carrera. |
+| RNF-06 | Seguridad | Las sesiones se autentican mediante el JWT emitido por el Hub, con expiración de 2 horas. El módulo no almacena contraseñas ni implementa cifrado de credenciales (CR-01). |
+| RNF-07 | Seguridad | El control de acceso debe aplicar RBAC con los middlewares del Hub: solo `GESTOR` con permiso `ENCARGADO_CANCHAS` o `ADMIN` gestiona espacios, franjas y cambios de estado. |
+| RNF-08 | Mantenibilidad | El backend debe seguir una arquitectura multicapa en ES Modules (routes, controllers, services, models). |
+| RNF-09 | Portabilidad | El módulo debe operar dentro del Hub con Node.js 24 o superior, Express 5 y PostgreSQL 18 (base `sga_fis_epn`, esquema `grupo6`), montado en `/api/v1/grupo-6` y `/modulos/grupo-6/` (CR-01). |
+| RNF-10 | Integridad | La base de datos debe aplicar llaves foráneas, restricciones CHECK, índices únicos parciales y el trigger `grupo6.fn_validar_reserva_integridad()`. |
+| RNF-11 | Interoperabilidad | La API debe responder en JSON con la forma `{ "data": ... }` o `{ "error": ... }` y usar los códigos HTTP estándar del Hub, con 409 para conflictos de negocio (CR-01). |
+
+## Casos de uso
+
+Los casos de uso relacionan a los actores con las funcionalidades del sistema.
+
+| ID | Caso de uso | Actor principal | Descripción |
+|-------|--------------------|---------------|-----------------------------------|
+| CU-01 | Registrarse | Estudiante | Crea una cuenta nueva validando que el correo no esté duplicado. Lo provee el Hub (CR-01). |
+| CU-02 | Iniciar sesión | Estudiante / Administrador | Autentica credenciales y genera un token JWT con el rol correspondiente. Lo provee el Hub (CR-01). |
+| CU-03 | Consultar disponibilidad | Estudiante | Consulta espacios libres según fecha y franja horaria. |
+| CU-04 | Crear reserva | Estudiante | Registra una reserva en estado `PENDIENTE` tras superar las validaciones de cruce, duplicidad y aforo. |
+| CU-05 | Consultar historial propio | Estudiante | Lista las reservas del usuario autenticado y el estado de cada una. |
+| CU-06 | Gestionar espacios | Administrador | Crea, consulta, modifica y desactiva espacios deportivos. |
+| CU-07 | Gestionar franjas | Administrador | Crea, consulta, modifica y activa o desactiva franjas horarias. |
+| CU-08 | Aprobar reserva | Administrador | Cambia una reserva de estado `PENDIENTE` a `APROBADA`. |
+| CU-09 | Cancelar reserva | Administrador | Cambia una reserva de estado `PENDIENTE` o `APROBADA` a `CANCELADA`. |
+| CU-10 | Finalizar reserva | Administrador | Cambia una reserva de estado `APROBADA` a `FINALIZADA`. |
+| CU-11 | Consultar reporte de ocupación | Administrador | Obtiene el resumen de uso por espacio y rango de fechas. |
+
+### Especificación detallada del caso de uso CU-04 (Crear reserva)
+
+| Campo | Detalle |
+|--------|-------------------------------------------------------------|
+| Actor | Estudiante. |
+| Precondición | El estudiante ha iniciado sesión en el Hub y posee un JWT vigente; el espacio está Disponible y activo; la franja está activa. |
+| Postcondición | La reserva queda registrada en estado `PENDIENTE` para revisión del administrador. |
+
+**Flujo normal**
+
+1. El estudiante selecciona espacio, fecha, franja horaria, cantidad de personas y motivo.
+2. El sistema verifica que el espacio esté Disponible y activo.
+3. El sistema verifica que la franja horaria esté activa.
+4. El sistema verifica que no exista otra reserva activa en la misma cancha, fecha y franja horaria (RN-02).
+5. El sistema verifica que el usuario no tenga otra reserva activa en la misma fecha y franja horaria (RN-03).
+6. El sistema verifica que `cantidad_personas` no supere `capacidad_maxima` (RN-04).
+7. El sistema registra la reserva en estado `PENDIENTE`.
+8. El sistema confirma la creación de la reserva al estudiante.
+
+**Flujos alternos**
+
+- Paso 2: si el espacio está en Mantenimiento o inactivo, el sistema rechaza la solicitud y muestra el motivo.
+- Paso 3: si la franja está inactiva, el sistema rechaza la solicitud.
+- Paso 4: si existe otra reserva activa en la cancha, el sistema rechaza con el mensaje correspondiente (HTTP 409).
+- Paso 5: si el usuario ya tiene una reserva en esa fecha y franja, el sistema rechaza la solicitud (HTTP 409).
+- Paso 6: si la cantidad de personas excede la capacidad máxima, el sistema rechaza indicando el límite permitido (HTTP 409).
+
+### Transiciones de estado (CU-08, CU-09, CU-10)
+
+| Caso de uso | Transición permitida |
+|-------------|------------------------------------------------------|
+| CU-08 Aprobar | Solo desde `PENDIENTE` hacia `APROBADA`. |
+| CU-09 Cancelar | Desde `PENDIENTE` o `APROBADA` hacia `CANCELADA`, guardando `observacion_admin`. |
+| CU-10 Finalizar | Solo desde `APROBADA` hacia `FINALIZADA`. |
+
+## Matriz de trazabilidad
+
+La matriz relaciona cada requerimiento y regla de negocio con su caso de uso, criterio de aceptación y prueba asociada.
+
+| RF / RN | Caso de uso | Criterio de aceptación | Prueba |
+|-------------|-------------|-------------|-------------|
+| RF-01, RF-02 | CU-01 | CA-01 | P-01 |
+| RF-03, RF-04 | CU-02 | CA-01 | P-02 |
+| RF-08 | CU-03 | CA-02 | P-03 |
+| RF-09, RN-02 | CU-04 | CA-03 | P-04 |
+| RF-09, RN-03 | CU-04 | CA-04 | P-05 |
+| RF-12, RN-04 | CU-04 | CA-05 | P-06 |
+| RF-13, RN-08 | CU-08 | CA-06 | P-07 |
+| RF-14, RN-09 | CU-09 | CA-06 | P-08 |
+| RF-15, RN-08 | CU-10 | CA-06 | P-09 |
+| RF-17, RF-18 | CU-05, CU-11 | CA-08 | P-10 |
+| RN-05, RN-06 | CU-04 | CA-03, CA-05 | P-11 |
+
+# Contrato de integración con el Hub
+
+Esta sección resume las condiciones de acoplamiento del módulo con el Hub (CR-01). Fuente: Guía Técnica de Acoplamiento para los Grupos, versión 1.1.0.
+
+| Aspecto | Contrato aplicado al módulo del Grupo 6 |
+|--------------|-----------------------------------------------------------|
+| Servicios del Hub | Registro, inicio de sesión, consulta de sesión y cierre de sesión en `/api/v1/auth/register`, `/login`, `/me` y `/logout`. El módulo no implementa rutas `/login` ni `/register`. |
+| Montaje | API en `/api/v1/grupo-6` mediante `createModuleRouter({ pool, auth })` y frontend en `/modulos/grupo-6/`, con `frontend/module.meta.json`. |
+| Sesión | JWT con expiración de 2 horas. Objeto `req.user` con `id`, `correo`, `nombre`, `roles` y `permisos`. |
+| Roles | Globales: `ESTUDIANTE`, `DOCENTE`, `GESTOR` y `ADMIN`. Permiso del módulo: `ENCARGADO_CANCHAS` (`core.permisos_modulo`, módulo `grupo-6`). |
+| Middlewares | `auth.requireAuth`, `auth.requireRole(...)` y `auth.requireModulePermission('grupo-6', 'ENCARGADO_CANCHAS')`. |
+| Formato de respuesta | Éxito: `{ "data": ... }`. Error: `{ "error": "mensaje" }`, con `detalles` en errores de validación. |
+| Capas del backend | `routes`, `controllers`, `services` y `models`. Los modelos reciben el `pool` del Hub y califican las tablas con el esquema `grupo6`. |
+| Base de datos | PostgreSQL 18 compartida `sga_fis_epn`. Esquema propio `grupo6`. Sin tablas de usuarios propias; `usuario_id` referencia `core.usuarios(id)`. Sin claves foráneas ni `JOIN` hacia esquemas de otros grupos. |
+| Entorno | Node.js 24 o superior, Express 5 y `pg` 8. |
+
+**Códigos HTTP y mensajes**
+
+| Situación | Código | Mensaje |
+|----------------------|------|------------------------------|
+| Consulta o actualización exitosa | 200 | `{ "data": ... }` |
+| Recurso creado | 201 | `{ "data": { "id": ... } }` |
+| Datos de entrada inválidos | 400 | Mensaje claro con `detalles` |
+| Sin sesión o JWT vencido | 401 | `No autenticado` |
+| Rol o permiso insuficiente | 403 | `Acceso denegado` |
+| Registro inexistente | 404 | `Recurso no encontrado` |
+| Conflicto de negocio (RN-02, RN-03, RN-04, RN-05, RN-06 y RN-08) | 409 | Motivo exacto del conflicto |
+| Fallo no controlado | 500 | `Error interno del servidor` |
+
+[COMPLETAR: confirmar con ROL-03 el código asignado a cada regla de negocio, en particular el de RN-05 y RN-06.]
+
+# Diseño de la base de datos
+
+## Diseño lógico — modelo relacional y normalización
+
+A partir de la Especificación de Requerimientos (SRS) se definieron las entidades del módulo bajo un esquema de integridad que permite gestionar canchas, franjas horarias, grupos estudiantiles y reservas sin cruces ni duplicidades. Los usuarios y sus roles no se modelan en el módulo: los provee el esquema `core` del Hub (CR-01).
+
+![Diagrama Entidad-Relación del módulo de reservas de canchas](img/fig1_der.png){#fig-der fig-alt="Diagrama entidad-relación con las tablas core.usuarios, grupos_estudiantiles, espacios, franjas y reservas"}
+
+**Esquema relacional**
+
+- **core.usuarios** (**id** \[PK\], correo \[UQ\], nombre_completo, password_hash, activo, creado_en): entidad externa del Hub, de solo lectura. El módulo consulta únicamente `id`, `nombre_completo`, `correo` y `activo`.
+- **grupo6.grupos_estudiantiles** (**id** \[PK\], nombre \[UQ\], responsable_usuario_id \[FK hacia core.usuarios.id\], activo, creado_en)
+- **grupo6.espacios** (**id** \[PK\], nombre \[UQ\], deporte, ubicacion, capacidad_maxima, estado, activo)
+- **grupo6.franjas** (**id** \[PK\], etiqueta \[UQ\], hora_inicio, hora_fin, activa)
+- **grupo6.reservas** (**id** \[PK\], usuario_id \[FK hacia core.usuarios.id\], grupo_id \[FK hacia grupo6.grupos_estudiantiles.id\], espacio_id \[FK\], franja_id \[FK\], fecha_reserva, cantidad_personas, estado, motivo, observacion_admin, fecha_creacion, fecha_actualizacion)
+
+**Cardinalidades y reglas de relación**
+
+- core.usuarios (1) — (N) reservas: un estudiante puede registrar múltiples reservas a lo largo del tiempo.
+- core.usuarios (1) — (N) grupos_estudiantiles: un usuario puede ser responsable de varios grupos; cada grupo tiene un único responsable.
+- grupos_estudiantiles (1) — (N) reservas: un grupo puede tener múltiples reservas.
+- espacios (1) — (N) reservas: una cancha o espacio deportivo puede recibir múltiples reservas en distintas fechas o franjas.
+- franjas (1) — (N) reservas: una franja horaria predefinida puede asociarse a múltiples reservas.
+
+**Justificación de normalización**
+
+- **Primera Forma Normal (1FN):** todos los atributos contienen valores atómicos, sin listas ni campos repetitivos. Las franjas horarias y los grupos se representan como filas independientes y cada tabla cuenta con una llave primaria única (`id`).
+- **Segunda Forma Normal (2FN):** todas las tablas utilizan llaves primarias simples (`id`), por lo que todos los atributos no clave dependen de la totalidad de la llave primaria, sin dependencias parciales.
+- **Tercera Forma Normal (3FN):** se eliminaron las dependencias transitivas extrayendo los catálogos espacios, franjas y grupos_estudiantiles, y delegando los datos del estudiante a `core.usuarios`. Así, la tabla reservas no repite el nombre de la cancha, su capacidad, el horario ni los datos del estudiante. El estado de la reserva es un atributo atómico restringido por CHECK a cuatro valores, sin dependencias transitivas.
+
+## Diseño físico — implementación en PostgreSQL
+
+Para implementar el modelo lógico en PostgreSQL se definieron las siguientes decisiones físicas de almacenamiento, integridad y rendimiento:
+
+1. **Esquema y scripts:** todos los objetos se crean en el esquema `grupo6`, calificados con el prefijo `grupo6.`, y ninguno en el esquema `public`. Los scripts `database/01_schema.sql` y `database/02_seed.sql` son idempotentes (`CREATE ... IF NOT EXISTS` y `ON CONFLICT DO NOTHING`). Los datos semilla asociados a usuarios los buscan por correo en `core.usuarios`.
+2. **Tipos de datos:** identificadores autoincrementales con `SERIAL`, marcas temporales con zona horaria (`TIMESTAMPTZ`), fechas y horas exactas (`DATE`, `TIME`), cadenas de longitud acotada (`VARCHAR`) y banderas lógicas (`BOOLEAN`).
+3. **Integridad referencial controlada:** las llaves foráneas internas del esquema aplican `ON UPDATE CASCADE` y `ON DELETE RESTRICT`. Las que apuntan a `core.usuarios(id)` aplican `ON DELETE RESTRICT`. Para deshabilitar canchas y horarios se emplea borrado lógico.
+4. **Índices únicos parciales anti-cruce (mitigación de R-01):** se establecen restricciones para evitar que una cancha o un estudiante tenga reservas duplicadas en el mismo día y horario.
+    - `grupo6.uq_reserva_activa_cancha`: evita que dos solicitudes reserven la misma cancha en la misma fecha y franja horaria.
+    - `grupo6.uq_reserva_activa_usuario`: evita que un mismo estudiante tenga más de una reserva en la misma fecha y franja horaria.
+    - Liberación automática: cuando una reserva cambia a estado `CANCELADA`, el horario queda disponible para nuevas reservas.
+
+    Estas restricciones solo se aplican a las reservas `PENDIENTE` y `APROBADA`, por lo que las reservas canceladas no generan conflictos con nuevas solicitudes.
+5. **Trigger de integridad inter-tabla:** mediante la función `grupo6.fn_validar_reserva_integridad()` (`trg_validar_reserva`) se verifica en PostgreSQL que el espacio esté en estado Disponible, la franja esté activa y que `cantidad_personas` no supere `grupo6.espacios.capacidad_maxima`.
+6. **Índices de consulta y vistas de reporte:** índices B-Tree sobre `fecha_reserva`, `estado` y `usuario_id`, además de las vistas `grupo6.vw_historial_reservas` y `grupo6.vw_reporte_uso_espacios` para centralizar consultas de historial y estadísticas. Las vistas pueden unirse con `core.usuarios` en modo de solo lectura.
+
+## Diccionario de datos (PostgreSQL)
+
+Las tablas `roles` y `usuarios` del diseño anterior se eliminan (CR-01). La tabla 1 describe las columnas de `core.usuarios` que el módulo puede consultar y las demás tablas pertenecen al esquema `grupo6`.
+
+| Campo | Tipo PostgreSQL | Restricciones | Descripción |
+|----------------------|----------------|--------------------------|------------------------------------|
+| `id` | SERIAL | PRIMARY KEY | Identificador único del usuario en el Hub. |
+| `correo` | VARCHAR | NOT NULL, UNIQUE | Correo institucional de inicio de sesión. |
+| `nombre_completo` | VARCHAR | NOT NULL | Nombres y apellidos del usuario. |
+| `activo` | BOOLEAN | NOT NULL | Indica si la cuenta está habilitada. |
+
+: core.usuarios (solo lectura, administrada por el Hub) {#tbl-usuarios}
+
+| Campo | Tipo PostgreSQL | Restricciones | Descripción |
+|----------------------|----------------|--------------------------|------------------------------------|
+| `id` | SERIAL | PRIMARY KEY | Identificador único del grupo estudiantil. |
+| `nombre` | VARCHAR(100) | NOT NULL, UNIQUE | Nombre del grupo estudiantil registrado. |
+| `responsable_usuario_id` | INTEGER | NOT NULL, FK hacia core.usuarios(id) ON DELETE RESTRICT | Usuario responsable que representa al grupo. |
+| `activo` | BOOLEAN | NOT NULL DEFAULT TRUE | Habilitación lógica para conservar historial. |
+| `creado_en` | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Fecha y hora de registro del grupo. |
+
+: grupo6.grupos_estudiantiles {#tbl-grupos}
+
+Estructura propuesta para la decisión D-01. [COMPLETAR: confirmar columnas con ROL-03].
+
+| Campo | Tipo PostgreSQL | Restricciones | Descripción |
+|----------------------|----------------|--------------------------|------------------------------------|
+| `id` | SERIAL | PRIMARY KEY | Identificador único de la cancha o espacio. |
+| `nombre` | VARCHAR(100) | NOT NULL, UNIQUE | Nombre identificador del espacio deportivo. |
+| `deporte` | VARCHAR(50) | NOT NULL | Fútbol, Básquet, Vóley. |
+| `ubicacion` | VARCHAR(120) | NOT NULL | Ubicación física dentro del campus politécnico. |
+| `capacidad_maxima` | INTEGER | NOT NULL, CHECK (mayor que 0) | Aforo máximo permitido de personas. |
+| `estado` | VARCHAR(20) | NOT NULL, CHECK IN ('Disponible','Mantenimiento') | Disponibilidad operativa actual del espacio. |
+| `activo` | BOOLEAN | NOT NULL DEFAULT TRUE | Habilitación lógica para conservar historial. |
+
+: grupo6.espacios {#tbl-espacios}
+
+| Campo | Tipo PostgreSQL | Restricciones | Descripción |
+|----------------------|----------------|--------------------------|------------------------------------|
+| `id` | SERIAL | PRIMARY KEY | Identificador único de la franja horaria. |
+| `etiqueta` | VARCHAR(40) | NOT NULL, UNIQUE | Texto legible del turno (09:00 - 17:00). |
+| `hora_inicio` | TIME | NOT NULL | Hora de inicio de la franja. |
+| `hora_fin` | TIME | NOT NULL, CHECK (mayor que hora_inicio) | Hora de finalización de la franja. |
+| `activa` | BOOLEAN | NOT NULL DEFAULT TRUE | Indica si la franja está habilitada para reservas. |
+
+: grupo6.franjas {#tbl-franjas}
+
+| Campo | Tipo PostgreSQL | Restricciones | Descripción |
+|----------------------|----------------|--------------------------|------------------------------------|
+| `id` | SERIAL | PRIMARY KEY | Identificador único de la reserva. |
+| `usuario_id` | INTEGER | NOT NULL, FK hacia core.usuarios(id) ON DELETE RESTRICT | Estudiante que solicita la reserva. |
+| `grupo_id` | INTEGER | NULL, FK hacia grupo6.grupos_estudiantiles(id) | Grupo estudiantil en cuyo nombre se reserva. [COMPLETAR: confirmar si es obligatorio]. |
+| `espacio_id` | INTEGER | NOT NULL, FK hacia grupo6.espacios(id) | Cancha o espacio deportivo solicitado. |
+| `franja_id` | INTEGER | NOT NULL, FK hacia grupo6.franjas(id) | Franja horaria solicitada. |
+| `fecha_reserva` | DATE | NOT NULL | Fecha programada para el uso deportivo. |
+| `cantidad_personas` | INTEGER | NOT NULL, CHECK (mayor que 0) | Número de personas, que no supere la capacidad máxima del espacio. |
+| `estado` | VARCHAR(20) | NOT NULL DEFAULT 'PENDIENTE', CHECK IN ('PENDIENTE','APROBADA','CANCELADA','FINALIZADA') | Estado actual de la solicitud. |
+| `motivo` | VARCHAR(200) | NULL | Motivo o actividad deportiva. |
+| `observacion_admin` | VARCHAR(250) | NULL | Nota al aprobar o cancelar. |
+| `fecha_creacion` | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Fecha y hora en que se envió la solicitud. |
+| `fecha_actualizacion` | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Última fecha y hora de cambio de estado. |
+
+: grupo6.reservas {#tbl-reservas}
+
+# Control de cambios CR-01: integración con el Hub
+
+| Campo | Detalle |
+|-----------|----------------------------------------------------------|
+| Identificador | CR-01 |
+| Fecha | 2026-12-29 |
+| Solicitante | Equipo del Grupo 6, a partir de la Guía Técnica de Acoplamiento v1.1.0 |
+| Descripción | Integración del módulo con el Hub institucional. El registro, el inicio de sesión, la emisión de JWT y la gestión de usuarios y roles pasan al Hub y salen del alcance de desarrollo del módulo. |
+| Requisitos modificados | RF-01 a RF-04 (indicados como provistos por el Hub, salvo RF-04); RN-07, RN-10 y RN-11; RNF-06 a RNF-09. |
+| Requisitos agregados | RNF-11 (interoperabilidad). |
+| Casos de uso afectados | CU-01 y CU-02 (provistos por el Hub); CU-04 (precondición y códigos HTTP). |
+| Diseño de datos afectado | Se eliminan las tablas `roles`, `usuarios` y `estados_reserva`. Se agrega `grupo6.grupos_estudiantiles`. `reservas.usuario_id` referencia `core.usuarios(id)` y el estado pasa a texto con CHECK. |
+| Impacto en el alcance | Los requisitos de negocio aprobados (RF-05 a RF-18 y RN-01 a RN-12) se mantienen. La gestión de credenciales deja de ser responsabilidad del módulo. |
+| Estado | [COMPLETAR: aprobación del Líder de Proyecto y QA] |
+
+# Control de versiones y registro de cambios del informe {.unnumbered}
+
+Conforme a la gestión de la documentación (cláusula 7.2.1 de ISO/IEC/IEEE 12207:2008).
+
+| Versión | Fecha / Hito | Responsable | Descripción de cambios realizados |
+|--------|-------------|-------------|--------------------------------------|
+| v1.0 | Semana 9 | Todo el equipo | Emisión inicial del Informe Técnico: estudio del problema, partes interesadas, alcance, Acta de Constitución firmada por los 4 integrantes y matriz de roles. |
+| v1.1 | 14/12/2026 (Semana 11) | Joel Velez / Joseph Cruz | Actualización del Hito Semana 11: cronograma con tareas, horas y ruta crítica, riesgos con plan MMMR, organización del repositorio Git, plan de primeros commits. |
+| v1.2 | 20/12/2026 | Joseph Cruz y Kevin Azaña | Incorporación del diseño lógico y físico de la base de datos (Hito Semana 12). Actualización de la sección 2.3 con la guía de Git y unificación de los estados de reserva (Pendiente, Aprobada, Cancelada y Finalizada). Se añade la sección 2.4 Plan de primeros commits equitativos y línea base v0.9-s11. Incorporación de la Sección 3 (SRS): requerimientos funcionales, reglas de negocio, requerimientos no funcionales, casos de uso y matriz de trazabilidad. |
+| v1.2.0 (Quarto) | 29/12/2026 | Joseph Cruz | Migración del SRS y del diseño de base de datos al formato Quarto (`.qmd`) con ficha de control documental ISO/IEC/IEEE 15289. Adaptación al contrato del Hub según CR-01. |
+
+# Anexo A: Glosario {.unnumbered}
+
+| Término | Significado | Dónde se usa |
+|-----------|------------------------------------|-----------------|
+| MVP | Versión mínima del sistema que ya funciona | Alcance |
+| SRS | Documento de requisitos del software | Semana 12 |
+| EDT | División del proyecto en tareas | Planificación (Semana 11) |
+| MMMR | Mitigación, monitoreo y manejo del riesgo | Gestión de riesgos (Semana 11) |
+| Commit | Cambio guardado en Git | Gestión de configuración |
+| Pull Request | Pedido para revisar y unir cambios | Gestión de configuración |
+| API | Forma en que la página se comunica con el servidor | Diseño |
+| Hub | Aplicación central que provee autenticación, navegación y la base de datos compartida | Integración |
+| JWT | Token firmado que identifica al usuario autenticado | Seguridad |
+| RBAC | Control de acceso basado en roles | Seguridad |

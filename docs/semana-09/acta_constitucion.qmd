@@ -1,0 +1,150 @@
+---
+title: "Reservas de Canchas: Acta de Constitución del Proyecto"
+subtitle: "Hito Semana 09 — Ingeniería de Software I (ICCD512 - GR1CC)"
+author:
+  - "Velez Medina Andy Joel (ROL-01: Líder y QA)"
+  - "Cruz Valarezo Joseph Daniel (ROL-02: Analista y Docs)"
+  - "Azaña Cabascango Kevin Vinicio (ROL-03: Backend y BD)"
+  - "Cahuate Mejico Derek Adrian (ROL-04: UI/UX y Frontend)"
+institute: "Escuela Politécnica Nacional — Facultad de Ingeniería de Sistemas"
+date: "2026-12-29"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry:
+      - top=1.5cm
+      - bottom=1.5cm
+      - left=1.5cm
+      - right=1.5cm
+    fontsize: 10pt
+    linestretch: 1.12
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    include-in-header:
+      text: |
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.5em}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{graphicx}
+---
+
+## Ficha de Control Documental {.unnumbered}
+
+| Campo | Detalle |
+| :--- | :--- |
+| **Código del Documento** | `SGA-FIS-G6-ACT-009` |
+| **Versión** | `1.0.0` |
+| **Hito / Semana** | Semana 9 — Definición del proyecto (Acta de Constitución) |
+| **Normas Aplicadas** | `ISO/IEC/IEEE 12207:2008`, `ISO/IEC/IEEE 15289:2019` |
+| **Módulo** | Grupo 6 — Reservas de Canchas |
+| **Estado** | `En Revisión` |
+| **Fecha de Emisión** | `2026-12-29` |
+
+# Definición, alcance y organización
+
+Esta sección formaliza la concepción del proyecto. Se apoya en los procesos de contexto del sistema de ISO/IEC/IEEE 12207:2008: Suministro, Gestión del Modelo de Ciclo de Vida, Planificación del Proyecto y Definición de Requisitos de las Partes Interesadas. También establece la base para los procesos específicos del software (análisis de requisitos, diseño y construcción).
+
+## Estudio del problema real y diagnóstico situacional
+
+**Situación actual**
+
+Las instalaciones deportivas del campus (canchas de fútbol, básquet, voleibol y espacios recreativos multiuso) no cuentan con un mecanismo centralizado, consultable y verificable para asignar turnos a grupos estudiantiles. Se identifican seis problemas:
+
+1. **Conflictos por uso simultáneo.** Dos o más grupos llegan a la misma instalación en el mismo horario, porque no existe un registro único que bloquee las franjas ya asignadas.
+2. **Falta de visibilidad de horarios.** El estudiante no puede saber con antelación qué espacios están libres, ocupados o fuera de servicio, y debe trasladarse físicamente para averiguarlo.
+3. **Reservas duplicadas.** Un mismo solicitante o grupo puede registrar solicitudes que se superponen en el tiempo, en una o varias canchas.
+4. **Acaparamiento.** Sin límites por usuario o grupo, unos pocos solicitantes pueden concentrar franjas de alta demanda en perjuicio del resto.
+5. **Descontrol de aforo.** No se verifica el número de asistentes frente a la capacidad máxima de cada espacio o disciplina.
+6. **Ausencia de trazabilidad.** No existe historial auditable de solicitudes, aprobaciones, cancelaciones ni reportes de ocupación, lo que impide evaluar el uso real de las instalaciones.
+
+**Justificación de una solución web centralizada**
+
+| Problema | Cómo lo resuelve una aplicación web centralizada |
+|-------------------|-------------------------------------------------------|
+| Conflictos de uso simultáneo | Una única fuente de verdad. El servidor rechaza toda reserva que se solape con otra activa en la misma cancha y franja. |
+| Falta de visibilidad | Calendario de disponibilidad accesible desde cualquier navegador, sin desplazamientos. |
+| Reservas duplicadas y acaparamiento | Validación en servidor por usuario y grupo estudiantil, con identidad autenticada. |
+| Descontrol de aforo | Cada espacio registra un aforo máximo. El sistema rechaza solicitudes que lo exceden. |
+| Falta de trazabilidad | Cada reserva conserva estado, fechas y responsable, lo que permite historial y reportes. |
+| Operación manual del gestor | Panel de administración con aprobación, cancelación y finalización de reservas. |
+
+## Identificación de partes interesadas
+
+| Parte interesada | Categoría (ISO/IEC/IEEE 12207) | Interés / necesidad principal |
+|-----------------|----------------|-------------------------------------------|
+| Estudiantes y grupos estudiantiles registrados | Usuarios | Consultar disponibilidad, reservar sin conflictos y conocer el estado de sus solicitudes. |
+| Administrador / gestor deportivo del campus | Operador y cliente funcional | Mantener el catálogo de espacios y aforos, aprobar o cancelar reservas, finalizar uso y obtener reportes de ocupación. |
+| Docente de la cátedra (ICCD512) | Adquirente / evaluador académico | Verificar la aplicación del estándar, la calidad del MVP y el cumplimiento de la rúbrica de ambos aportes. |
+| Equipo de desarrollo (Grupo 6) | Proveedor | Planificar, especificar, diseñar, construir, verificar y defender el prototipo en 8 semanas. |
+
+## Delimitación del alcance
+
+**Qué SÍ hace el sistema**
+
+1. Gestión de usuarios y roles: registro, inicio de sesión y autorización diferenciada para Administrador/Gestor y Estudiante/Usuario registrado.
+2. Catálogo de canchas y espacios deportivos: alta, consulta, modificación y baja lógica, con disciplina, ubicación, estado operativo y aforo máximo.
+3. Gestión de franjas horarias predefinidas.
+4. Reserva por franja horaria con consulta de disponibilidad.
+5. Validación automática de cruces de horario, reservas duplicadas por usuario o grupo y exceso de aforo.
+6. Control de estados de reserva: Pendiente, Aprobada, Finalizada y Cancelada, con transiciones válidas.
+7. Aprobación o rechazo, cancelación y finalización de reservas.
+8. Historial de reservas y reportes básicos de uso.
+
+**Qué NO hace el sistema**
+
+1. Pagos en línea ni cobros de ningún tipo.
+2. Arbitraje.
+3. Torneos externos.
+4. Aplicación móvil nativa (se ofrece interfaz web responsiva).
+5. Gestión avanzada de mantenimiento (solo se marca el espacio como disponible o en mantenimiento).
+6. Integración con directorios institucionales reales, hardware de acceso o inventario de implementos.
+
+**Criterios de aceptación generales del MVP**
+
+| ID | Criterio |
+|-------|------------------------------------------------------------------|
+| CA-01 | Existen al menos dos perfiles con inicio de sesión y permisos diferenciados. |
+| CA-02 | El administrador puede crear, consultar, modificar y desactivar espacios y franjas. |
+| CA-03 | El sistema rechaza el 100 % de las solicitudes que se solapan con otra reserva activa en la misma cancha, fecha y franja. |
+| CA-04 | El sistema rechaza el 100 % de las solicitudes duplicadas o simultáneas de un mismo usuario o grupo. |
+| CA-05 | El sistema rechaza el 100 % de las solicitudes que superan el aforo máximo del espacio. |
+| CA-06 | Los cambios de estado respetan únicamente las transiciones válidas definidas en el SRS. |
+| CA-07 | Los datos persisten en base de datos relacional sin errores críticos. |
+| CA-08 | Se genera un historial por usuario y un reporte resumen de uso. |
+| CA-09 | La matriz de casos de prueba se ejecuta, incluidos los casos borde, y se documenta su resultado. |
+
+## Acta de constitución del proyecto
+
+| Elemento | Definición |
+|---------------|-------------------------------------------------------|
+| Nombre del proyecto | Sistema de Gestión y Reserva de Canchas y Espacios Deportivos del Campus Politécnico (Grupo 6). |
+| Objetivo general | Diseñar, construir y validar un prototipo web funcional que permita reservar instalaciones deportivas del campus por franjas horarias, impidiendo cruces, duplicidades y exceso de aforo, aplicando los procesos del ciclo de vida de ISO/IEC/IEEE 12207:2008. |
+| Objetivos específicos | 1. Documentar el problema, las partes interesadas y el alcance (Semana 9). 2. Planificar el cronograma, los riesgos y la gestión de configuración (Semana 11). 3. Especificar requisitos y diseñar la base de datos (Semana 12). 4. Definir arquitectura y prototipos de interfaz (Semana 14). 5. Implementar el MVP con persistencia y validaciones activas (Semana 15). 6. Verificar, validar, desplegar y defender el sistema (Semana 16). |
+| Justificación | Eliminar conflictos de uso, dar visibilidad de disponibilidad, controlar aforos y obtener trazabilidad de las reservas, con un alcance viable en 8 semanas para 4 integrantes. |
+| Alcance | Según la sección 1.3. |
+| Entregables | Acta y alcance (S9); cronograma, riesgos y estructura Git (S11); SRS y diseño de BD (S12); mockups y arquitectura (S14); MVP funcional (S15); sistema desplegado, informe de pruebas, manual de usuario y defensa oral (S16). |
+| Supuestos | Disponibilidad semanal de los 4 integrantes. Acceso a repositorio Git y tablero Kanban. Franjas y aforos definidos con el gestor o por supuesto documentado. Datos de usuarios simulados o de prueba. |
+| Restricciones | Duración fija de 8 semanas (Semanas 9 a 16). Equipo fijo de 4 integrantes. Participación equitativa verificable en Git. Defensa oral individual sin asistencia externa. Stack: Frontend: HTML5 + CSS3 + JavaScript; Backend: Node.js + Express (JavaScript); Bases de datos: PostgreSQL; Pruebas y QA (V&V): Postman (o Thunder Client en VS Code); Prototipado: Figma, Stitch IA; Despliegue gratuito: Render (Backend + Frontend estático). |
+| Criterios de éxito | MVP que cumple los cuatro pilares técnicos. Documentación coherente con lo construido. Matriz V&V ejecutada con casos borde. Historial de commits equilibrado entre los 4 integrantes. Defensa oral con solvencia técnica. |
+
+**Aprobación**
+
+| Rol y nombre | Firma |
+|----------------------------------|------------------------------|
+| Líder del Proyecto y QA - Velez Medina Andy Joel | Firma: ____________________ |
+| Analista de Requerimientos y Documentación - Cruz Valarezo Joseph Daniel | Firma: ____________________ |
+| Arquitecto y Desarrollador Backend - Azaña Cabascango Kevin Vinicio | Firma: ____________________ |
+| Diseñador UI/UX y Desarrollador Frontend - Cahuate Mejico Derek Adrian | Firma: ____________________ |
+
+## Matriz de roles y responsabilidades
+
+| Rol | Integrante | Funciones principales | Entregables clave | Herramientas colaborativas |
+|---------|-------|---------------------|-----------------|---------------|
+| Líder de Proyecto y QA | Joel Velez | Coordinar cronograma y Kanban, administrar el repositorio y aprobar Pull Requests, mantener la matriz de riesgos, diseñar y ejecutar la V&V. | Cronograma, matriz de riesgos, estructura Git, informe de pruebas. | Git, tablero Kanban, repositorio. |
+| Analista de Requerimientos y Documentación | Joseph Cruz | Levantar necesidades con los actores, redactar acta, alcance y SRS (RF, RN, RNF), especificar casos de uso, mantener trazabilidad y coherencia documental con el estándar, elaborar el manual de usuario. | Acta, alcance, SRS, casos de uso, matriz de trazabilidad, glosario, manual de usuario, este informe. | Documentación compartida, repositorio (carpeta `docs`), tablero Kanban. |
+| Arquitecto y Desarrollador Backend | Kevin Azaña | Diseñar el modelo relacional, definir la arquitectura multicapa, implementar lógica de negocio, validaciones de cruce, duplicado y aforo, y reportes. | Diccionario de datos, modelo relacional, arquitectura, API/servicios, módulo de validaciones. | Git, repositorio, gestor de base de datos. |
+| Diseñador UI/UX y Desarrollador Frontend | Derek Cahuate | Elaborar mockups navegables, construir la interfaz responsiva para ambos roles, integrar con el backend, mostrar errores y estados. | Prototipo navegable, interfaz web, pruebas de usabilidad. | Git, repositorio, herramienta de prototipado. |
