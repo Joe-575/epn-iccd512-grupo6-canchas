@@ -1,0 +1,304 @@
+---
+title: "Reservas de Canchas: Especificación de Requerimientos y Base de Datos"
+subtitle: "Hito Semana 12 — Ingeniería de Software I (ICCD512 - GR1CC)"
+author:
+  - "Velez Medina Andy Joel (ROL-01: Líder y QA)"
+  - "Cruz Valarezo Joseph Daniel (ROL-02: Analista y Docs)"
+  - "Azaña Cabascango Kevin Vinicio (ROL-03: Backend y BD)"
+  - "Cahuate Mejico Derek Adrian (ROL-04: UI/UX y Frontend)"
+institute: "Escuela Politécnica Nacional — Facultad de Ingeniería de Sistemas"
+date: "2026-12-20"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry:
+      - top=1.5cm
+      - bottom=1.5cm
+      - left=1.5cm
+      - right=1.5cm
+    fontsize: 10pt
+    linestretch: 1.12
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    include-in-header:
+      text: |
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.5em}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{graphicx}
+        \usepackage{etoolbox}
+        \AtBeginEnvironment{longtable}{\footnotesize}
+        \setcounter{section}{2}
+---
+
+## Ficha de Control Documental {.unnumbered}
+
+| Campo | Detalle |
+| :--- | :--- |
+| **Código del Documento** | `SGA-FIS-G6-SRS-012` |
+| **Versión** | `1.2` |
+| **Hito / Semana** | Semana 12 — Especificación de Requerimientos (SRS) |
+| **Normas Aplicadas** | `ISO/IEC/IEEE 12207:2008`, `ISO/IEC/IEEE 15289:2019`, `ISO/IEC/IEEE 29148:2018` |
+| **Módulo** | Grupo 6 — Reservas de Canchas |
+| **Estado** | `En Revisión` |
+| **Fecha de Emisión** | `2026-12-20` |
+
+# Especificación de requerimientos de software, SRS (Hito Semana 12)
+
+Esta sección especifica los requerimientos funcionales, las reglas de negocio, los requerimientos no funcionales, los casos de uso y la matriz de trazabilidad del sistema de gestión y reserva de canchas. Se elabora conforme al proceso de análisis de requisitos de ISO/IEC/IEEE 12207:2008 y toma como referencia los atributos de calidad de ISO/IEC 25000.
+
+## Requerimientos funcionales
+
+Los requerimientos funcionales describen los servicios y comportamientos que el sistema debe proporcionar a sus usuarios y administradores.
+
+| ID | Requerimiento funcional |
+|:-------------|:-----------------------------------------------------------------------------------------------------------|
+| RF-01 | El sistema debe permitir el registro de un usuario con nombre completo, correo institucional y contraseña. |
+| RF-02 | El sistema debe validar que el correo institucional no exista previamente antes de crear la cuenta. |
+| RF-03 | El sistema debe permitir el inicio de sesión mediante correo y contraseña, devolviendo un token JWT. |
+| RF-04 | El sistema debe restringir el acceso según dos roles: ADMINISTRADOR y ESTUDIANTE. |
+| RF-05 | El administrador debe poder crear espacios deportivos indicando nombre, deporte, ubicación, capacidad máxima y estado. |
+| RF-06 | El administrador debe poder consultar, modificar y desactivar lógicamente un espacio deportivo (activo = falso). |
+| RF-07 | El administrador debe poder crear, consultar, modificar y activar o desactivar franjas horarias. |
+| RF-08 | El estudiante debe poder consultar la disponibilidad de los espacios deportivos por fecha y franja horaria. |
+| RF-09 | El estudiante debe poder registrar una reserva indicando espacio, fecha, franja horaria, cantidad de personas y motivo. |
+| RF-10 | El sistema debe rechazar automáticamente toda reserva que se solape con otra reserva activa en la misma cancha, fecha y franja horaria. |
+| RF-11 | El sistema debe rechazar automáticamente toda reserva duplicada de un mismo usuario en la misma fecha y franja horaria. |
+| RF-12 | El sistema debe rechazar automáticamente toda reserva cuya cantidad de personas supere la capacidad máxima del espacio. |
+| RF-13 | El administrador debe poder aprobar una reserva en estado Pendiente. |
+| RF-14 | El administrador debe poder cancelar una reserva en estado Pendiente o Aprobada, registrando la observación en el campo observacion_admin. |
+| RF-15 | El administrador debe poder finalizar una reserva en estado Aprobada. |
+| RF-16 | El sistema debe impedir cambios de estado que no correspondan a las transiciones válidas definidas. |
+| RF-17 | El estudiante debe poder consultar el historial de sus propias reservas y el estado actual de cada una. |
+| RF-18 | El administrador debe poder consultar un reporte resumen de ocupación por espacio y rango de fechas. |
+
+## Reglas de negocio y validaciones críticas
+
+Las reglas de negocio establecen las restricciones que el sistema debe cumplir en todo momento para evitar conflictos de horario, duplicidades y exceso de aforo.
+
+| ID | Regla de negocio |
+|:-------------|:-----------------------------------------------------------------------------------------------------------|
+| RN-01 | Una reserva se considera activa únicamente cuando se encuentra en estado Pendiente o Aprobada. |
+| RN-02 | No puede existir más de una reserva activa para la misma cancha, fecha y franja horaria (restricción uq_reserva_activa_cancha). |
+| RN-03 | No puede existir más de una reserva activa para el mismo usuario en la misma fecha y franja horaria, sin importar la cancha (restricción uq_reserva_activa_usuario). |
+| RN-04 | Una reserva solo puede registrarse si cantidad_personas es mayor que 0 y menor o igual a espacios.capacidad_maxima. |
+| RN-05 | Una reserva solo puede registrarse si el espacio tiene estado Disponible y activo = verdadero. |
+| RN-06 | Una reserva solo puede registrarse si la franja horaria tiene activa = verdadero. |
+| RN-07 | Los únicos estados válidos de una reserva son: Pendiente (1), Aprobada (2), Cancelada (3) y Finalizada (4). |
+| RN-08 | Las transiciones válidas son: Pendiente a Aprobada, Pendiente a Cancelada, Aprobada a Cancelada y Aprobada a Finalizada. Las demás transiciones son inválidas. |
+| RN-09 | Cuando una reserva cambia a estado Cancelada, su horario queda liberado para nuevas solicitudes. |
+| RN-10 | La baja de usuarios, espacios y franjas es lógica (activo = falso); no se permite borrado físico para conservar el historial. |
+| RN-11 | Una reserva se crea inicialmente en estado Pendiente y solo el administrador puede realizar cambios posteriores de estado. |
+| RN-12 | Toda reserva debe registrar automáticamente fecha_creacion y fecha_actualizacion. |
+
+## Requerimientos no funcionales
+
+Los requerimientos no funcionales describen los atributos de calidad del sistema, organizados según las categorías de ISO/IEC 25000.
+
+| ID | Categoría (ISO/IEC 25000) | Requerimiento no funcional |
+|:---------------|:----------------------------|:-----------------------------------------------------------------------------|
+| RNF-01 | Adecuación funcional | El sistema debe cubrir los módulos de usuarios, espacios, franjas, reservas y reportes definidos en el alcance del MVP. |
+| RNF-02 | Eficiencia de desempeño | Las consultas de disponibilidad y registro de reservas deben responder en menos de 2 segundos con hasta 100 reservas activas. |
+| RNF-03 | Compatibilidad | La interfaz web debe funcionar en las versiones actuales de Chrome, Firefox y Edge. |
+| RNF-04 | Usabilidad | La interfaz debe ser responsiva desde 360 px de ancho y mostrar mensajes de error claros en español cuando se rechace una solicitud. |
+| RNF-05 | Fiabilidad | Las operaciones de reserva deben ejecutarse dentro de transacciones ACID para evitar condiciones de carrera. |
+| RNF-06 | Seguridad | Las contraseñas deben almacenarse cifradas con bcrypt y las sesiones autenticarse mediante JWT con expiración de 1 hora. |
+| RNF-07 | Seguridad | El control de acceso debe aplicar RBAC: solo el rol ADMINISTRADOR gestiona espacios, franjas y cambios de estado. |
+| RNF-08 | Mantenibilidad | El backend debe seguir una arquitectura multicapa (routes, controllers, services, repositories). |
+| RNF-09 | Portabilidad | El sistema debe desplegarse en Render con PostgreSQL como gestor de base de datos. |
+| RNF-10 | Integridad | La base de datos debe aplicar llaves foráneas, restricciones CHECK, índices únicos parciales y el trigger fn_validar_reserva_integridad(). |
+
+## Casos de uso
+
+Los casos de uso relacionan a los actores con las funcionalidades del sistema.
+
+| ID | Caso de uso | Actor principal | Descripción |
+|:------------|:---------------------------|:---------------------------|:------------------------------------------------------|
+| CU-01 | Registrarse | Estudiante | Crea una cuenta nueva validando que el correo no esté duplicado. |
+| CU-02 | Iniciar sesión | Estudiante / Administrador | Autentica credenciales y genera un token JWT con el rol correspondiente. |
+| CU-03 | Consultar disponibilidad | Estudiante | Consulta espacios libres según fecha y franja horaria. |
+| CU-04 | Crear reserva | Estudiante | Registra una reserva en estado Pendiente tras superar las validaciones de cruce, duplicidad y aforo. |
+| CU-05 | Consultar historial propio | Estudiante | Lista las reservas del usuario autenticado y el estado de cada una. |
+| CU-06 | Gestionar espacios | Administrador | Crea, consulta, modifica y desactiva espacios deportivos. |
+| CU-07 | Gestionar franjas | Administrador | Crea, consulta, modifica y activa o desactiva franjas horarias. |
+| CU-08 | Aprobar reserva | Administrador | Cambia una reserva de estado Pendiente a Aprobada. |
+| CU-09 | Cancelar reserva | Administrador | Cambia una reserva de estado Pendiente o Aprobada a Cancelada. |
+| CU-10 | Finalizar reserva | Administrador | Cambia una reserva de estado Aprobada a Finalizada. |
+| CU-11 | Consultar reporte de ocupación | Administrador | Obtiene el resumen de uso por espacio y rango de fechas. |
+
+**Especificación detallada del caso de uso CU-04 (Crear reserva)**
+
+| Campo | Detalle |
+|:------------------------|:------------------------------------------------------------------------------------------------|
+| Actor | Estudiante. |
+| Precondición | El estudiante ha iniciado sesión; el espacio está Disponible y activo; la franja está activa. |
+| Flujo normal | 1. El estudiante selecciona espacio, fecha, franja horaria, cantidad de personas y motivo. \newline{}2. El sistema verifica que el espacio esté Disponible y activo. \newline{}3. El sistema verifica que la franja horaria esté activa. \newline{}4. El sistema verifica que no exista otra reserva activa en la misma cancha, fecha y franja horaria (RN-02). \newline{}5. El sistema verifica que el usuario no tenga otra reserva activa en la misma fecha y franja horaria (RN-03). \newline{}6. El sistema verifica que cantidad_personas no supere capacidad_maxima (RN-04). \newline{}7. El sistema registra la reserva en estado Pendiente. \newline{}8. El sistema confirma la creación de la reserva al estudiante. |
+| Flujos alternos | Paso 2: si el espacio está en Mantenimiento o inactivo, el sistema rechaza la solicitud y muestra el motivo. \newline{}Paso 3: si la franja está inactiva, el sistema rechaza la solicitud. \newline{}Paso 4: si existe otra reserva activa en la cancha, el sistema rechaza con el mensaje correspondiente. \newline{}Paso 5: si el usuario ya tiene una reserva en esa fecha y franja, el sistema rechaza la solicitud. \newline{}Paso 6: si la cantidad de personas excede la capacidad máxima, el sistema rechaza indicando el límite permitido. |
+| Postcondición | La reserva queda registrada en estado Pendiente para revisión del administrador. |
+
+**Transiciones de estado (CU-08, CU-09, CU-10)**
+
+| Caso de uso | Transición permitida |
+|:------------------------------|:------------------------------------------------------------------------------------------|
+| CU-08 Aprobar | Solo desde Pendiente hacia Aprobada. |
+| CU-09 Cancelar | Desde Pendiente o Aprobada hacia Cancelada, guardando observacion_admin. |
+| CU-10 Finalizar | Solo desde Aprobada hacia Finalizada. |
+
+## Matriz de trazabilidad
+
+La matriz relaciona cada requerimiento y regla de negocio con su caso de uso, criterio de aceptación y prueba asociada.
+
+| RF / RN | Caso de uso | Criterio de aceptación | Prueba |
+|:------------------------------|:------------------------------|:------------------------------|:------------------------------|
+| RF-01, RF-02 | CU-01 | CA-01 | P-01 |
+| RF-03, RF-04 | CU-02 | CA-01 | P-02 |
+| RF-08 | CU-03 | CA-02 | P-03 |
+| RF-09, RN-02 | CU-04 | CA-03 | P-04 |
+| RF-09, RN-03 | CU-04 | CA-04 | P-05 |
+| RF-12, RN-04 | CU-04 | CA-05 | P-06 |
+| RF-13, RN-08 | CU-08 | CA-06 | P-07 |
+| RF-14, RN-09 | CU-09 | CA-06 | P-08 |
+| RF-15, RN-08 | CU-10 | CA-06 | P-09 |
+| RF-17, RF-18 | CU-05, CU-11 | CA-08 | P-10 |
+| RN-05, RN-06 | CU-04 | CA-03, CA-05 | P-11 |
+
+# Diseño arquitectónico y base de datos — Hitos Semanas 12 y 14
+
+## Diseño lógico y físico de la base de datos (Hito Semana 12)
+
+### Diseño Lógico — Modelo Relacional y Normalización
+
+A partir de la Especificación de Requerimientos (SRS) se definieron 6 entidades principales relacionadas bajo un esquema de integridad para gestionar usuarios, canchas, franjas horarias y reservas sin cruces ni duplicidades.
+
+![Diagrama Entidad-Relación.](img/diagrama-er.png){width=100%}
+
+**Esquema relacional:**
+
+- ROLES (id [PK], nombre [UQ], descripcion)
+- USUARIOS (id [PK], nombre_completo, correo [UQ], password_hash, rol_id [FK], activo, fecha_registro)
+- ESPACIOS (id [PK], nombre [UQ], deporte, ubicacion, capacidad_maxima, estado, activo)
+- FRANJAS (id [PK], etiqueta [UQ], hora_inicio, hora_fin, activa)
+- ESTADOS_RESERVA (id [PK], nombre [UQ], descripcion)
+- RESERVAS (id [PK], usuario_id [FK $\rightarrow$ USUARIOS.id], espacio_id [FK], franja_id [FK], fecha_reserva, cantidad_personas, estado_id [FK], motivo, observacion_admin, fecha_creacion, fecha_actualizacion)
+
+**Cardinalidades y reglas de relación:**
+
+- **roles (1) — (N) usuarios:** un rol agrupa a múltiples usuarios; cada usuario posee un único rol.
+- **usuarios (1) — (N) reservas:** un estudiante puede registrar múltiples reservas a lo largo del tiempo.
+- **espacios (1) — (N) reservas:** una cancha o espacio deportivo puede recibir múltiples reservas en distintas fechas o franjas.
+- **franjas (1) — (N) reservas:** una franja horaria predefinida puede asociarse a múltiples reservas.
+- **estados_reserva (1) — (N) reservas:** cada reserva se encuentra en un único estado a la vez.
+
+**Justificación de Normalización:**
+
+- **Primera Forma Normal (1FN):** Todos los atributos contienen valores atómicos debido a que se encuentra sin listas ni campos repetitivos, las franjas horarias y roles se representan como filas independientes y cada tabla cuenta con una llave primaria única (id).
+- **Segunda Forma Normal (2FN):** Todas las tablas utilizan llaves primarias simples (id), por lo que todos los atributos no clave dependen de la totalidad de la llave primaria sin dependencias parciales.
+- **Tercera Forma Normal (3FN):** Se eliminaron las dependencias transitivas extrayendo los catálogos roles, estados_reserva, espacios y franjas. Así, la tabla reservas no repite el nombre de la cancha, su capacidad, el horario ni los datos del estudiante, evitando problemas de inserción, actualización y borrado.
+
+### Diseño Físico — Implementación en PostgreSQL
+
+Para implementar el modelo lógico en PostgreSQL se definieron las siguientes decisiones físicas de almacenamiento, integridad y rendimiento:
+
+- **1\. Tipos de datos:** Identificadores autoincrementales con SERIAL, marcas temporales con zona horaria (TIMESTAMPTZ), fechas y horas exactas (DATE, TIME), cadenas de longitud acotada (VARCHAR) y banderas lógicas (BOOLEAN).
+- **2\. Integridad referencial controlada:** Todas las llaves foráneas aplican ON UPDATE CASCADE y ON DELETE RESTRICT para impedir la eliminación física accidental de registros históricos. Mientras que para deshabilitar canchas, horarios o cuentas se emplea borrado lógico.
+- **3\. Índices únicos parciales anti-cruce (Mitigación R-01):** Se establecen restricciones para evitar que una cancha o un estudiante tenga reservas duplicadas en el mismo día y horario.
+    - uq_reserva_activa_cancha: evita que dos estudiantes reserven la misma cancha en la misma fecha y franja horaria.
+    - uq_reserva_activa_usuario: evita que un mismo estudiante tenga más de una reserva en la misma fecha y franja horaria.
+    - Liberación automática: cuando una reserva cambia a estado Cancelada, el horario queda disponible para nuevas reservas.
+
+Estas restricciones solo se aplican a las reservas Pendientes y Aprobadas, por lo que las reservas canceladas no generan conflictos con nuevas solicitudes.
+
+- **4\. Trigger de integridad inter-tabla:** Mediante la función fn_validar_reserva_integridad() (trg_validar_reserva) se verifica en PostgreSQL que el espacio esté en estado Disponible, la franja esté activa y que cantidad_personas no supere espacios.capacidad_maxima.
+- **5\. Índices de consulta y vistas de reporte:** Índices B-Tree sobre fecha_reserva, estado_id y usuario_id, además de las vistas vw_historial_reservas y vw_reporte_uso_espacios para centralizar consultas de historial y estadísticas.
+
+### Diccionario de Datos (PostgreSQL)
+
+**Tabla 1: roles**
+
+| Campo | Tipo PostgreSQL | Restricciones | Descripción |
+|:----------------|:-------------|:------------------|:----------------------|
+| id | SERIAL | PRIMARY KEY | Identificador único del rol. |
+| nombre | VARCHAR(30) | NOT NULL, UNIQUE | Nombre del rol (ADMINISTRADOR, ESTUDIANTE). |
+| descripcion | VARCHAR(150) | NULL | Descripción general de permisos del rol. |
+
+**Tabla 2: usuarios**
+
+| Campo | Tipo PostgreSQL | Restricciones | Descripción |
+|:----------------|:-------------|:------------------|:----------------------|
+| id | SERIAL | PRIMARY KEY | Identificador único del usuario. |
+| nombre_completo | VARCHAR(120) | NOT NULL | Nombres y apellidos del usuario. |
+| correo | VARCHAR(120) | NOT NULL, UNIQUE | Correo institucional de inicio de sesión. |
+| password_hash | VARCHAR(255) | NOT NULL | Contraseña cifrada con bcrypt. |
+| rol_id | INTEGER | NOT NULL, FK -> roles(id) | Rol asignado al usuario. |
+| activo | BOOLEAN | NOT NULL DEFAULT TRUE | Indica si la cuenta está habilitada. |
+| fecha_registro | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Fecha y hora en que se registró la cuenta. |
+
+**Tabla 3: espacios**
+
+| Campo | Tipo PostgreSQL | Restricciones | Descripción |
+|:----------------|:-------------|:------------------|:----------------------|
+| id | SERIAL | PRIMARY KEY | Identificador único de la cancha o espacio. |
+| nombre | VARCHAR(100) | NOT NULL, UNIQUE | Nombre identificador del espacio deportivo. |
+| deporte | VARCHAR(50) | NOT NULL | Fútbol, Básquet, Vóley. |
+| ubicacion | VARCHAR(120) | NOT NULL | Ubicación física dentro del campus politécnico. |
+| capacidad_maxima | INTEGER | NOT NULL, CHECK (> 0) | Aforo máximo permitido de personas. |
+| estado | VARCHAR(20) | NOT NULL, CHECK IN ('Disponible','Mantenimiento') | Disponibilidad operativa actual del espacio. |
+| activo | BOOLEAN | NOT NULL DEFAULT TRUE | Habilitación lógica para conservar historial. |
+
+**Tabla 4: franjas**
+
+| Campo | Tipo PostgreSQL | Restricciones | Descripción |
+|:----------------|:-------------|:------------------|:----------------------|
+| id | SERIAL | PRIMARY KEY | Identificador único de la franja horaria. |
+| etiqueta | VARCHAR(40) | NOT NULL, UNIQUE | Texto legible del turno (09:00 - 17:00). |
+| hora_inicio | TIME | NOT NULL | Hora de inicio de la franja. |
+| hora_fin | TIME | NOT NULL, CHECK (> hora_inicio) | Hora de finalización de la franja. |
+| activa | BOOLEAN | NOT NULL DEFAULT TRUE | Indica si la franja está habilitada para reservas. |
+
+**Tabla 5: estados_reserva**
+
+| Campo | Tipo PostgreSQL | Restricciones | Descripción |
+|:----------------|:-------------|:------------------|:----------------------|
+| id | INTEGER | PRIMARY KEY | Código fijo (1 Pendiente, 2 Aprobada, 3 Cancelada, 4 Finalizada). |
+| nombre | VARCHAR(30) | NOT NULL, UNIQUE | Nombre oficial del estado. |
+| descripcion | VARCHAR(150) | NULL | Detalle operativo del estado. |
+
+**Tabla 6: reservas**
+
+| Campo | Tipo PostgreSQL | Restricciones | Descripción |
+|:----------------|:-------------|:------------------|:----------------------|
+| id | SERIAL | PRIMARY KEY | Identificador único de la reserva. |
+| usuario_id | INTEGER | NOT NULL, FK -> usuarios(id) | Estudiante que solicita la reserva. |
+| espacio_id | INTEGER | NOT NULL, FK -> espacios(id) | Cancha o espacio deportivo solicitado. |
+| franja_id | INTEGER | NOT NULL, FK -> franjas(id) | Franja horaria solicitada. |
+| fecha_reserva | DATE | NOT NULL | Fecha programada para el uso deportivo. |
+| cantidad_personas | INTEGER | NOT NULL, CHECK (> 0) | Número de personas, que no supere la capacidad máxima del espacio. |
+| estado_id | INTEGER | NOT NULL DEFAULT 1, FK -> estados_reserva(id) | Estado actual de la solicitud. |
+| motivo | VARCHAR(200) | NULL | Motivo o actividad deportiva. |
+| observacion_admin | VARCHAR(250) | NULL | Nota al aprobar o cancelar. |
+| fecha_creacion | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Fecha y hora en que se envió la solicitud. |
+| fecha_actualizacion | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Última fecha y hora de cambio de estado. |
+
+# Control de versiones y registro de cambios del informe (Cláusula 7.2.1) {.unnumbered}
+
+| Versión | Fecha / Hito | Responsable | Descripción de cambios realizados |
+|:------------|:--------------------|:----------------------|:------------------------------------------------------------------|
+| v1.0 | Semana 9 | Todo el equipo | Emisión inicial del Informe Técnico: estudio del problema, partes interesadas, alcance, Acta de Constitución firmada por los 4 integrantes y matriz de roles. |
+| v1.1 | 14/12/2026 (Semana 11) | Joel Velez / Joseph Cruz | Actualización del Hito Semana 11: cronograma con tareas, horas y ruta crítica, riesgos con plan MMMR, organización del repositorio Git, plan de primeros commits |
+| v1.2 | 20/12/2026 | Joseph Cruz y Kevin Azaña | Incorporación del diseño lógico y físico de la base de datos (Hito Semana 12). Actualización de la sección 2.3 con la guía de Git y unificación de los estados de reserva (Pendiente, Aprobada, Cancelada y Finalizada). Se añade la sección 2.4 Plan de primeros commits equitativos y línea base v0.9-s11. Incorporación de la Sección 3 (SRS): requerimientos funcionales, reglas de negocio, requerimientos no funcionales, casos de uso y matriz de trazabilidad. |
+
+# Anexo A: Glosario {.unnumbered}
+
+| Término | Significado | Dónde se usa |
+|:-----------------|:---------------------------------------------------------------------|:----------------------------------|
+| MVP | Versión mínima del sistema que ya funciona | Alcance |
+| SRS | Documento de requisitos del software | Semana 12 |
+| EDT | División del proyecto en tareas | Sección 2.1 |
+| MMMR | Mitigación, monitoreo y manejo del riesgo | Sección 2.2 |
+| Commit | Cambio guardado en Git | Sección 2.3 |
+| Pull Request | Pedido para revisar y unir cambios | Sección 2.3 |
+| API | Forma en que la página se comunica con el servidor | Diseño |
